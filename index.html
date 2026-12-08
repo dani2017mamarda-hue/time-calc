@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="დროის კალკულატორი" />
-  <title>დროის სხვაობა </title>
+  <title>დროის სხვაობა</title>
   <style>
     :root {
       --bg-main: #2d2f33;
@@ -52,7 +52,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 10;
@@ -66,7 +66,7 @@
     }
 
     header h1 {
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 600;
       letter-spacing: 0.2px;
       color: var(--text-primary);
@@ -78,7 +78,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -90,6 +90,25 @@
       border: 1px solid rgba(29, 233, 182, 0.3);
       padding: 4px 8px;
       border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .header-clear-btn {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent-dark);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .header-clear-btn:active {
+      transform: scale(0.96);
+      opacity: 0.88;
     }
 
     .lang-switch {
@@ -225,111 +244,60 @@
       user-select: none;
     }
 
-    .options-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* მიმართულების გადამრთველი ბლოკი */
+    .direction-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       padding: 10px 12px;
-      cursor: pointer;
-      user-select: none;
-      gap: 10px;
-    }
-
-    .options-text {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 8px;
     }
 
-    .options-title {
-      font-size: 0.86rem;
-      font-weight: 500;
+    .direction-card-title {
+      font-size: 0.84rem;
+      font-weight: 600;
       color: var(--text-primary);
     }
 
-    .options-desc {
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-    }
-
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #52565e;
-      transition: 0.2s;
-      border-radius: 24px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: 0.2s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider {
-      background-color: var(--accent-dark);
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(20px);
-    }
-
-    .btn-row {
+    .dir-segmented {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 2px;
-    }
-
-    .action-btn {
-      border: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 4px;
       border-radius: 8px;
-      padding: 14px 12px;
-      font-size: 0.92rem;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dir-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      padding: 8px 6px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s, background-color 0.15s;
-      text-transform: uppercase;
+      transition: background 0.15s, color 0.15s;
+      text-align: center;
+      line-height: 1.25;
     }
 
-    .action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-calc {
-      background-color: var(--accent);
-      color: #122622;
-      box-shadow: 0 3px 10px rgba(29, 233, 182, 0.25);
-    }
-
-    .btn-clear {
-      background-color: var(--accent-dark);
+    .dir-btn.active.auto {
+      background: #4b505a;
       color: #ffffff;
+    }
+
+    .dir-btn.active.ahead {
+      background: var(--accent);
+      color: #122622;
+    }
+
+    .dir-btn.active.behind {
+      background: #ff8a65;
+      color: #1f1410;
     }
 
     .result-header {
@@ -365,8 +333,8 @@
 
     .direction-banner {
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
+      padding: 12px 14px;
+      font-size: 0.92rem;
       font-weight: 600;
       text-align: center;
       background-color: var(--bg-card);
@@ -385,41 +353,6 @@
       background-color: var(--behind-bg);
       border-color: rgba(255, 138, 101, 0.35);
       color: var(--behind-text);
-    }
-
-    .result-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 14px 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-
-    .stat-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .stat-value {
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.5px;
     }
 
     .sticky-copyright {
@@ -469,7 +402,7 @@
 
   <header>
     <div class="header-left">
-      <h1 id="header-title">დროის  კალკულატორი</h1>
+      <h1 id="header-title">დროის კალკულატორი</h1>
     </div>
     <div class="header-right">
       <div class="lang-switch" role="group" aria-label="Language switcher">
@@ -477,6 +410,7 @@
         <button type="button" id="btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
       </div>
       <span id="header-badge" class="header-badge">24 სთ</span>
+      <button type="button" id="btn-clear" class="header-clear-btn" onclick="clearAll()">გასუფთავება</button>
     </div>
   </header>
 
@@ -530,22 +464,14 @@
       </div>
     </div>
 
-    <!-- ღამის 12 საათზე გადასვლის ოფცია -->
-    <label class="options-row" for="cross-midnight">
-      <div class="options-text">
-        <span id="midnight-title" class="options-title">მეორე დღეზე გადასვლა (შუაღამის შემდეგ)</span>
-        <span id="midnight-desc" class="options-desc">ჩართეთ, თუ დრო 00:00-ს გადასცდა (მაგ. 23:00 → 01:30)</span>
+    <!-- კამერის/DVR-ის მიმართულების გადამრთველი -->
+    <div class="direction-card">
+      <div id="dir-card-title" class="direction-card-title">კამერის / DVR დროის მიმართულება</div>
+      <div class="dir-segmented" role="group" aria-label="Camera time direction">
+        <button type="button" id="dir-auto" class="dir-btn auto active" onclick="setDirectionMode('auto')">ავტო</button>
+        <button type="button" id="dir-ahead" class="dir-btn ahead" onclick="setDirectionMode('ahead')">წინ არის (+)</button>
+        <button type="button" id="dir-behind" class="dir-btn behind" onclick="setDirectionMode('behind')">უკან არის (-)</button>
       </div>
-      <div class="switch">
-        <input type="checkbox" id="cross-midnight" onchange="calculateDifference()" />
-        <span class="slider"></span>
-      </div>
-    </label>
-
-    <!-- გამოთვლის და გასუფთავების ღილაკები -->
-    <div class="btn-row">
-      <button type="button" id="btn-calc" class="action-btn btn-calc" onclick="calculateDifference(true)">გამოთვლა</button>
-      <button type="button" id="btn-clear" class="action-btn btn-clear" onclick="clearAll()">გასუფთავება</button>
     </div>
 
     <!-- შედეგების ბლოკი -->
@@ -563,28 +489,6 @@
     <div id="direction-banner" class="direction-banner">
       შეიყვანეთ საწყისი და საბოლოო დრო
     </div>
-
-   
-
-       <div class="result-card">
-      <div class="grid-3">
-        <div class="stat-item">
-          <span class="stat-label unit-h">საათი</span>
-          <span id="res-hours" class="stat-value">00</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label unit-m">წუთი</span>
-          <span id="res-minutes" class="stat-value">00</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label unit-s-short">წამი</span>
-          <span id="res-seconds" class="stat-value">00</span>
-        </div>
-      </div>
-    </div>
-
-
-
   </main>
 
   <footer id="sticky-copyright" class="sticky-copyright">
@@ -596,22 +500,22 @@
   <script>
     const translations = {
       ka: {
-        docTitle: 'დროის  კალკულატორი',
-        headerTitle: 'დროის  კალკულატორი',
+        docTitle: 'დროის კალკულატორი',
+        headerTitle: 'დროის კალკულატორი',
         badge: '24 სთ',
         subtitle: 'სხვაობა ორ დროს შორის',
-        startLabel: 'საწყისი დრო',
-        endLabel: 'საბოლოო დრო',
-        nowBtn: 'ახლანდელი დრო',
+        startLabel: 'რეალური დრო',
+        endLabel: 'კამერის დრო',
+        nowBtn: 'ავტომატურად შეყვანა',
         phH: 'სთ',
         phM: 'წთ',
         unitH: 'საათი',
         unitM: 'წუთი',
         unitS: 'წამი (არასავალდ.)',
-        unitSShort: 'წამი',
-        midnightTitle: 'მეორე დღეზე გადასვლა (შუაღამის შემდეგ)',
-        midnightDesc: 'ჩართეთ, თუ დრო 00:00-ს გადასცდა (მაგ. 23:00 → 01:30)',
-        calc: 'გამოთვლა',
+        dirCardTitle: 'კამერის / DVR დროის მიმართულება',
+        dirAuto: 'ავტო',
+        dirAhead: 'წინ არის (+)',
+        dirBehind: 'უკან არის (-)',
         clear: 'გასუფთავება',
         resultTitle: 'შედეგი',
         copy: 'კოპირება',
@@ -620,8 +524,8 @@
         toastCopied: 'შედეგი დაკოპირდა',
         toastCopyFail: 'კოპირება ვერ მოხერხდა',
         exactMatch: 'დროები ზუსტად ემთხვევა ერთმანეთს (სხვაობა 0)',
-        aheadPrefix: 'საბოლოო დრო წინ არის',
-        behindPrefix: 'საბოლოო დრო უკან არის',
+        aheadPrefix: 'კამერის დრო წინ არის',
+        behindPrefix: 'კამერის დრო უკან არის',
         shortH: 'სთ',
         shortM: 'წთ',
         shortS: 'წმ',
@@ -633,18 +537,18 @@
         headerTitle: 'Time Difference Calculator',
         badge: '24H',
         subtitle: 'Difference Between Two Times',
-        startLabel: 'Start Time',
-        endLabel: 'End Time',
+        startLabel: 'Real Time',
+        endLabel: 'Camera Time',
         nowBtn: 'Current Time',
         phH: 'HH',
         phM: 'MM',
         unitH: 'Hours',
         unitM: 'Minutes',
         unitS: 'Seconds (optional)',
-        unitSShort: 'Seconds',
-        midnightTitle: 'Cross Midnight (Next Day)',
-        midnightDesc: 'Enable if time passes 00:00 (e.g. 23:00 → 01:30)',
-        calc: 'Calculate',
+        dirCardTitle: 'Camera / DVR Time Direction',
+        dirAuto: 'Auto',
+        dirAhead: 'Ahead (+)',
+        dirBehind: 'Behind (-)',
         clear: 'Clear',
         resultTitle: 'Result',
         copy: 'Copy',
@@ -653,8 +557,8 @@
         toastCopied: 'Result copied',
         toastCopyFail: 'Could not copy',
         exactMatch: 'Times are identical (difference 0)',
-        aheadPrefix: 'End time is ahead',
-        behindPrefix: 'End time is behind',
+        aheadPrefix: 'Camera time is ahead',
+        behindPrefix: 'Camera time is behind',
         shortH: 'h',
         shortM: 'm',
         shortS: 's',
@@ -664,7 +568,16 @@
     };
 
     let currentLang = 'ka';
+    let directionMode = 'auto';
     let lastDiffSec = null;
+
+    function setDirectionMode(mode) {
+      directionMode = mode;
+      document.getElementById('dir-auto').classList.toggle('active', mode === 'auto');
+      document.getElementById('dir-ahead').classList.toggle('active', mode === 'ahead');
+      document.getElementById('dir-behind').classList.toggle('active', mode === 'behind');
+      calculateDifference();
+    }
 
     function setLanguage(lang) {
       currentLang = lang;
@@ -687,11 +600,12 @@
       document.querySelectorAll('.unit-h').forEach((el) => { el.textContent = tr.unitH; });
       document.querySelectorAll('.unit-m').forEach((el) => { el.textContent = tr.unitM; });
       document.querySelectorAll('.unit-s').forEach((el) => { el.textContent = tr.unitS; });
-      document.querySelectorAll('.unit-s-short').forEach((el) => { el.textContent = tr.unitSShort; });
 
-      document.getElementById('midnight-title').textContent = tr.midnightTitle;
-      document.getElementById('midnight-desc').textContent = tr.midnightDesc;
-      document.getElementById('btn-calc').textContent = tr.calc;
+      document.getElementById('dir-card-title').textContent = tr.dirCardTitle;
+      document.getElementById('dir-auto').textContent = tr.dirAuto;
+      document.getElementById('dir-ahead').textContent = tr.dirAhead;
+      document.getElementById('dir-behind').textContent = tr.dirBehind;
+
       document.getElementById('btn-clear').textContent = tr.clear;
       document.getElementById('result-title').textContent = tr.resultTitle;
       document.getElementById('copy-label').textContent = tr.copy;
@@ -830,32 +744,24 @@
         return;
       }
 
-      const crossMidnight = document.getElementById('cross-midnight').checked;
       let diffSec = endSec - startSec;
 
-      if (crossMidnight && diffSec < 0) {
-        diffSec += 24 * 3600;
+      if (directionMode === 'ahead') {
+        if (diffSec < 0) {
+          diffSec += 24 * 3600;
+        }
+      } else if (directionMode === 'behind') {
+        if (diffSec > 0) {
+          diffSec -= 24 * 3600;
+        }
       }
 
       lastDiffSec = diffSec;
-      const absSec = Math.abs(diffSec);
-      const hours = Math.floor(absSec / 3600);
-      const minutes = Math.floor((absSec % 3600) / 60);
-      const seconds = absSec % 60;
-
-      document.getElementById('res-hours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('res-minutes').textContent = String(minutes).padStart(2, '0');
-      document.getElementById('res-seconds').textContent = String(seconds).padStart(2, '0');
-
       updateBannerFromDiff(diffSec);
     }
 
     function resetDisplayOnly() {
       lastDiffSec = null;
-      document.getElementById('res-hours').textContent = '00';
-      document.getElementById('res-minutes').textContent = '00';
-      document.getElementById('res-seconds').textContent = '00';
-
       const banner = document.getElementById('direction-banner');
       banner.classList.remove('ahead', 'behind');
       banner.textContent = translations[currentLang].promptEnterTimes;
@@ -865,22 +771,17 @@
       fieldOrder.forEach((id) => {
         document.getElementById(id).value = '';
       });
-      document.getElementById('cross-midnight').checked = false;
+      setDirectionMode('auto');
       resetDisplayOnly();
       document.getElementById('start-h').focus();
     }
 
     function copyResult() {
       const tr = translations[currentLang];
-      const h = document.getElementById('res-hours').textContent;
-      const m = document.getElementById('res-minutes').textContent;
-      const s = document.getElementById('res-seconds').textContent;
       const status = document.getElementById('direction-banner').textContent;
 
-      const textToCopy = `${status} (${h}:${m}:${s})`;
-
       const tempInput = document.createElement('textarea');
-      tempInput.value = textToCopy;
+      tempInput.value = status;
       tempInput.style.position = 'fixed';
       tempInput.style.opacity = '0';
       document.body.appendChild(tempInput);
