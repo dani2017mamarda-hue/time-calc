@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF ↔ Word (.docx) კონვერტერი</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Font: Noto Sans Georgian (ქართული შრიფტის იდეალური მხარდაჭერისთვის) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- PDF.js (PDF ფაილების წასაკითხად) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <!-- docx.js (ნამდვილი .docx Word ფაილების შესაქმნელად) -->
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    
+    <!-- Mammoth.js (Word .docx ფაილების წასაკითხად და HTML-ში გადასაყვანად) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    
+    <!-- html2pdf.js (HTML-ის მაღალი ხარისხის მრავალგვერდიან PDF-ად გადასაქცევად) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Georgian', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* A4 ფორმატის ფურცლის სტილი Word -> PDF გადახედვისთვის */
+        .a4-document {
+            font-family: 'Noto Sans Georgian', sans-serif;
+            background: #ffffff;
+            color: #111827;
+            width: 100%;
+            max-width: 794px; /* ~210mm 96 DPI-ზე */
+            min-height: 600px;
+            padding: 48px 54px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 6px;
+            line-height: 1.65;
+            font-size: 14.5px;
+            word-wrap: break-word;
+        }
+        .a4-document h1 { font-size: 1.75em; font-weight: 700; margin-bottom: 0.6em; color: #0f172a; }
+        .a4-document h2 { font-size: 1.4em; font-weight: 700; margin-top: 1em; margin-bottom: 0.5em; color: #1e293b; }
+        .a4-document h3 { font-size: 1.15em; font-weight: 600; margin-top: 0.8em; margin-bottom: 0.4em; color: #334155; }
+        .a4-document p { margin-bottom: 0.75em; }
+        .a4-document ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 0.8em; }
+        .a4-document ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 0.8em; }
+        .a4-document table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.92em; }
+        .a4-document th, .a4-document td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+        .a4-document th { background-color: #f1f5f9; font-weight: 600; }
+        .a4-document img { max-width: 100%; height: auto; border-radius: 4px; margin: 0.5em 0; }
+
+        /* Drag & Drop ანიმაცია */
+        .drop-zone-active {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+            transform: scale(1.01);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ზედა პანელი (Header) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20">
+                    <i class="fa-solid fa-file-export text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">PDF ↔ Word კონვერტერი</h1>
+                    <p class="text-xs text-slate-500">სწრაფი და უსაფრთხო კონვერტაცია პირდაპირ ბრაუზერში (UTF-8 / ქართული)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-medium">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>100% კონფიდენციალური — ფაილები არ იგზავნება სერვერზე</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- შეტყობინებების ზოლი (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm max-w-md">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-blue-400 text-base"></i>
+        <span id="toast-message">შეტყობინება</span>
+    </div>
+
+    <!-- მთავარი კონტეინერი -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- რეჟიმების გადამრთველი ტაბები -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-2 gap-2 mb-6 max-w-xl mx-auto">
+            <button onclick="switchMode('pdf2word')" id="btn-tab-pdf2word" class="py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20">
+                <i class="fa-solid fa-file-pdf text-base"></i>
+                <span>PDF → Word (.docx)</span>
+            </button>
+            <button onclick="switchMode('word2pdf')" id="btn-tab-word2pdf" class="py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-file-word text-base text-blue-600"></i>
+                <span>Word (.docx) → PDF</span>
+            </button>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- სექცია 1: PDF -> Word (.docx)                                       -->
+        <!-- =================================================================== -->
+        <section id="section-pdf2word" class="space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </span>
+                            PDF ფაილის გადაყვანა Word-ში (.docx)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">ატვირთეთ PDF დოკუმენტი — პროგრამა ამოიღებს ტექსტს გვერდების მიხედვით და შექმნის რედაქტირებად Word ფაილს.</p>
+                    </div>
+                    <button onclick="clearPdfToWord()" id="btn-clear-pdf" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>გასუფთავება</span>
+                    </button>
+                </div>
+
+                <!-- Drag & Drop ზონა PDF-ისთვის -->
+                <div id="pdf-drop-zone" onclick="document.getElementById('pdf-input').click()" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/40 rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all">
+                    <input type="file" id="pdf-input" accept="application/pdf,.pdf" class="hidden" onchange="handlePdfSelect(event)">
+                    <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3 text-2xl shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800">ჩააგდეთ PDF ფაილი აქ ან დააწკაპუნეთ ასარჩევად</p>
+                    <p class="text-xs text-slate-500 mt-1">მხარდაჭერილია მრავალგვერდიანი PDF ფაილები ქართული და ლათინური ტექსტით</p>
+                </div>
+
+                <!-- არჩეული PDF ფაილის ინფორმაცია და პარამეტრები -->
+                <div id="pdf-file-card" class="hidden mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </div>
+                            <div>
+                                <p id="pdf-file-name" class="text-sm font-bold text-slate-900 break-all">document.pdf</p>
+                                <p id="pdf-file-meta" class="text-xs text-slate-500">ზომა: 0 KB • გვერდები: 0</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="flex items-center gap-2 text-xs text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer select-none">
+                                <input type="checkbox" id="opt-page-breaks" checked class="rounded text-blue-600 focus:ring-blue-500">
+                                <span>გვერდების გამყოფის შენარჩუნება</span>
+                            </label>
+
+                            <button onclick="downloadDocxFile()" id="btn-download-docx" disabled class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md shadow-blue-600/20 transition cursor-pointer">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Word (.docx) ჩამოტვირთვა</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- პროგრეს ბარი -->
+                    <div id="pdf-progress-wrap" class="hidden space-y-1.5">
+                        <div class="flex justify-between text-xs font-medium text-slate-600">
+                            <span id="pdf-progress-label">მიმდინარეობს გვერდების დამუშავება...</span>
+                            <span id="pdf-progress-percent">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="pdf-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ამოღებული ტექსტის წინასწარი გადახედვა (Live Preview) -->
+            <div id="pdf-preview-box" class="hidden bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-regular fa-eye text-blue-600"></i>
+                        <span>ამოღებული ტექსტის წინასწარი გადახედვა (შეგიძლიათ ჩაასწოროთ ჩამოტვირთვამდე)</span>
+                    </h3>
+                    <span id="pdf-word-count" class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">0 სიტყვა</span>
+                </div>
+                <div id="pdf-pages-preview" class="space-y-4 max-h-[480px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- სექცია 2: Word (.docx) -> PDF                                       -->
+        <!-- =================================================================== -->
+        <section id="section-word2pdf" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-file-word"></i>
+                            </span>
+                            Word (.docx) ფაილის გადაყვანა PDF-ში
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">ატვირთეთ .docx დოკუმენტი — შეინარჩუნებს სათაურებს, ცხრილებს, სიებსა და ქართულ შრიფტს მაღალი ხარისხის PDF-ში.</p>
+                    </div>
+                    <button onclick="clearWordToPdf()" id="btn-clear-word" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>გასუფთავება</span>
+                    </button>
+                </div>
+
+                <!-- Drag & Drop ზონა Word-ისთვის -->
+                <div id="word-drop-zone" onclick="document.getElementById('word-input').click()" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/40 rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all">
+                    <input type="file" id="word-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="handleWordSelect(event)">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-2xl shadow-sm">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800">ჩააგდეთ Word (.docx) ფაილი აქ ან დააწკაპუნეთ ასარჩევად</p>
+                    <p class="text-xs text-slate-500 mt-1">მხარდაჭერილია Microsoft Word (.docx) ფორმატი სრული ქართული უნიკოდით</p>
+                </div>
+
+                <!-- არჩეული Word ფაილის ინფორმაცია -->
+                <div id="word-file-card" class="hidden mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-file-word"></i>
+                            </div>
+                            <div>
+                                <p id="word-file-name" class="text-sm font-bold text-slate-900 break-all">document.docx</p>
+                                <p id="word-file-meta" class="text-xs text-slate-500">ზომა: 0 KB</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="opt-pdf-orientation" class="text-xs text-slate-700 bg-white px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500">
+                                <option value="portrait">ვერტიკალური (Portrait A4)</option>
+                                <option value="landscape">ჰორიზონტალური (Landscape A4)</option>
+                            </select>
+
+                            <button onclick="downloadPdfFile()" id="btn-download-pdf" disabled class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md shadow-red-600/20 transition cursor-pointer">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <span>PDF ფაილის ჩამოტვირთვა</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- პროგრეს ბარი -->
+                    <div id="word-progress-wrap" class="hidden space-y-1.5">
+                        <div class="flex justify-between text-xs font-medium text-slate-600">
+                            <span id="word-progress-label">მიმდინარეობს PDF გენერაცია...</span>
+                            <span id="word-progress-percent">დაელოდეთ</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="word-progress-bar" class="h-full bg-red-600 rounded-full animate-pulse" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Word დოკუმენტის A4 წინასწარი გადახედვა -->
+            <div id="word-preview-box" class="hidden bg-slate-200/70 rounded-3xl border border-slate-300 p-4 sm:p-8 space-y-4">
+                <div class="max-w-[794px] mx-auto flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-700 flex items-center gap-2">
+                        <i class="fa-regular fa-file-lines text-blue-600"></i>
+                        <span>A4 დოკუმენტის წინასწარი სახე (რაც გამოჩნდება PDF-ში)</span>
+                    </span>
+                    <span class="text-[11px] text-slate-500">შრიფტი: Noto Sans Georgian</span>
+                </div>
+
+                <!-- A4 რენდერის კონტეინერი -->
+                <div class="overflow-x-auto pb-2">
+                    <div id="a4-preview-content" class="a4-document" contenteditable="true"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ქვედა კოლონტიტული (Footer) -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+        მუშაობს სრულად ლოკალურად თქვენს ბრაუზერში • PDF.js + docx.js + Mammoth.js + html2pdf.js
+    </footer>
+
+    <script>
+        // PDF.js Worker-ის კონფიგურაცია
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // გლობალური ცვლადები
+        let currentPdfBaseName = 'converted-document';
+        let extractedPages = []; // [{ pageNum: 1, lines: ['...', '...'] }]
+        let currentWordBaseName = 'converted-document';
+
+        // ================= შეტყობინებების ფუნქცია (Toast) =================
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-message');
+
+            msgEl.textContent = message;
+            if (type === 'success') {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            } else if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+            } else {
+                icon.className = 'fa-solid fa-circle-info text-blue-400 text-base';
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3800);
+        }
+
+        // ფაილის ზომის ფორმატირება
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // ================= ტაბების გადართვა =================
+        function switchMode(mode) {
+            const pdfSec = document.getElementById('section-pdf2word');
+            const wordSec = document.getElementById('section-word2pdf');
+            const btnPdf = document.getElementById('btn-tab-pdf2word');
+            const btnWord = document.getElementById('btn-tab-word2pdf');
+
+            if (mode === 'pdf2word') {
+                pdfSec.classList.remove('hidden');
+                wordSec.classList.add('hidden');
+                btnPdf.className = 'py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20';
+                btnWord.className = 'py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all text-slate-600 hover:bg-slate-100';
+            } else {
+                pdfSec.classList.add('hidden');
+                wordSec.classList.remove('hidden');
+                btnWord.className = 'py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20';
+                btnPdf.className = 'py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all text-slate-600 hover:bg-slate-100';
+            }
+        }
+
+        // ================= Drag & Drop ინიციალიზაცია =================
+        function setupDropZone(zoneId, onFileDropped) {
+            const zone = document.getElementById(zoneId);
+            ['dragenter', 'dragover'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('drop-zone-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('drop-zone-active');
+                });
+            });
+            zone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    onFileDropped(files[0]);
+                }
+            });
+        }
+
+        setupDropZone('pdf-drop-zone', processPdfFile);
+        setupDropZone('word-drop-zone', processWordFile);
+
+        // =====================================================================
+        // ნაწილი 1: PDF -> Word (.docx) ლოგიკა
+        // =====================================================================
+        function handlePdfSelect(event) {
+            const file = event.target.files[0];
+            if (file) processPdfFile(file);
+        }
+
+        async function processPdfFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+                showToast('გთხოვთ აირჩიოთ მხოლოდ PDF ფორმატის ფაილი!', 'error');
+                return;
+            }
+
+            currentPdfBaseName = file.name.replace(/\.pdf$/i, '');
+            document.getElementById('pdf-file-name').textContent = file.name;
+            document.getElementById('pdf-file-meta').textContent = `ზომა: ${formatBytes(file.size)} • იტვირთება...`;
+            document.getElementById('pdf-file-card').classList.remove('hidden');
+            document.getElementById('btn-clear-pdf').classList.remove('hidden');
+            document.getElementById('btn-download-docx').disabled = true;
+
+            const progWrap = document.getElementById('pdf-progress-wrap');
+            const progBar = document.getElementById('pdf-progress-bar');
+            const progLabel = document.getElementById('pdf-progress-label');
+            const progPercent = document.getElementById('pdf-progress-percent');
+            progWrap.classList.remove('hidden');
+            progBar.style.width = '5%';
+            progPercent.textContent = '5%';
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const totalPages = pdf.numPages;
+
+                document.getElementById('pdf-file-meta').textContent = `ზომა: ${formatBytes(file.size)} • გვერდები: ${totalPages}`;
+                extractedPages = [];
+
+                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                    const pct = Math.round((pageNum / totalPages) * 100);
+                    progLabel.textContent = `მუშავდება გვერდი ${pageNum} / ${totalPages}...`;
+                    progBar.style.width = pct + '%';
+                    progPercent.textContent = pct + '%';
+
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const lines = reconstructLinesFromPdfItems(textContent.items);
+
+                    extractedPages.push({
+                        pageNum,
+                        lines
+                    });
+                }
+
+                renderPdfPreview();
+                document.getElementById('btn-download-docx').disabled = false;
+                progLabel.textContent = 'PDF წარმატებით დამუშავდა! მზადაა Word-ში ჩამოსატვირთად.';
+                showToast(`წარმატებით ამოიკითხა ${totalPages} გვერდი!`, 'success');
+            } catch (err) {
+                console.error(err);
+                progLabel.textContent = 'შეცდომა PDF ფაილის წაკითხვისას.';
+                showToast('ვერ მოხერხდა PDF ფაილის წაკითხვა. შესაძლოა ფაილი დაზიანებულია ან დაცულია პაროლით.', 'error');
+            }
+        }
+
+        // PDF ტექსტური ელემენტების დაჯგუფება სტრიქონებად და აბზაცებად (Y და X კოორდინატებით)
+        function reconstructLinesFromPdfItems(items) {
+            if (!items || items.length === 0) return [];
+
+            // გავფილტროთ ცარიელი ელემენტები და დავალაგოთ ზემოდან ქვემოთ (Y კლებადობით), შემდეგ მარცხნიდან მარჯვნივ (X ზრდადობით)
+            const mapped = items
+                .filter(item => item.str && item.str.trim().length > 0)
+                .map(item => ({
+                    str: item.str,
+                    x: item.transform[4],
+                    y: item.transform[5],
+                    height: Math.abs(item.transform[3]) || 12
+                }));
+
+            mapped.sort((a, b) => {
+                if (Math.abs(a.y - b.y) > 4) {
+                    return b.y - a.y; // PDF კოორდინატებში Y ქვემოდან ზემოთ იზრდება
+                }
+                return a.x - b.x;
+            });
+
+            const lines = [];
+            let currentLine = [];
+            let lastY = null;
+            let lastXEnd = null;
+
+            for (const item of mapped) {
+                if (lastY === null || Math.abs(item.y - lastY) <= item.height * 0.55) {
+                    // იგივე სტრიქონი
+                    if (currentLine.length > 0 && lastXEnd !== null && (item.x - lastXEnd) > 4) {
+                        currentLine.push(' ');
+                    }
+                    currentLine.push(item.str);
+                    lastXEnd = item.x + (item.str.length * (item.height * 0.45));
+                } else {
+                    // ახალი სტრიქონი
+                    const lineText = currentLine.join('').replace(/\s+/g, ' ').trim();
+                    if (lineText) lines.push(lineText);
+
+                    // თუ დიდი ვერტიკალური დაშორებაა, დავამატოთ ცარიელი ხაზი (ახალი აბზაცი)
+                    if (Math.abs(lastY - item.y) > item.height * 1.8) {
+                        lines.push('');
+                    }
+
+                    currentLine = [item.str];
+                    lastXEnd = item.x + (item.str.length * (item.height * 0.45));
+                }
+                lastY = item.y;
+            }
+
+            if (currentLine.length > 0) {
+                const lineText = currentLine.join('').replace(/\s+/g, ' ').trim();
+                if (lineText) lines.push(lineText);
+            }
+
+            return lines;
+        }
+
+        // PDF-დან ამოღებული ტექსტის ჩვენება რედაქტირებად ბლოკებად
+        function renderPdfPreview() {
+            const previewBox = document.getElementById('pdf-preview-box');
+            const container = document.getElementById('pdf-pages-preview');
+            container.innerHTML = '';
+
+            let totalWords = 0;
+
+            extractedPages.forEach((pageObj, idx) => {
+                const text = pageObj.lines.join('\n');
+                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                totalWords += words;
+
+                const pageCard = document.createElement('div');
+                pageCard.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
+                pageCard.innerHTML = `
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span>გვერდი ${pageObj.pageNum}</span>
+                        <span>${words} სიტყვა</span>
+                    </div>
+                    <textarea data-page-index="${idx}" oninput="updateExtractedPageText(${idx}, this.value)" rows="6" class="w-full p-3 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 leading-relaxed focus:outline-none focus:border-blue-500" placeholder="(ამ გვერდზე ტექსტი არ მოიძებნა — შესაძლოა გვერდი სკანირებული სურათია)">${escapeHtml(text)}</textarea>
+                `;
+                container.appendChild(pageCard);
+            });
+
+            document.getElementById('pdf-word-count').textContent = `${totalWords} სიტყვა`;
+            previewBox.classList.remove('hidden');
+        }
+
+        function updateExtractedPageText(pageIdx, newValue) {
+            if (extractedPages[pageIdx]) {
+                extractedPages[pageIdx].lines = newValue.split('\n');
+            }
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ნამდვილი .docx ფაილის გენერაცია docx.js ბიბლიოთეკით
+        async function downloadDocxFile() {
+            if (!extractedPages || extractedPages.length === 0) {
+                showToast('ჯერ ატვირთეთ PDF ფაილი!', 'error');
+                return;
+            }
+
+            try {
+                const { Document, Packer, Paragraph, TextRun, PageBreak } = window.docx;
+                const includePageBreaks = document.getElementById('opt-page-breaks').checked;
+                const docChildren = [];
+
+                extractedPages.forEach((pageObj, pIndex) => {
+                    if (pageObj.lines.length === 0) {
+                        docChildren.push(new Paragraph({ children: [new TextRun({ text: '', font: 'Sylfaen' })] }));
+                    } else {
+                        pageObj.lines.forEach((line) => {
+                            docChildren.push(
+                                new Paragraph({
+                                    spacing: { after: 120, line: 276 },
+                                    children: [
+                                        new TextRun({
+                                            text: line,
+                                            font: 'Sylfaen', // სტანდარტული უნიკოდ/ქართული შრიფტი Word-ში
+                                            size: 24 // 12pt (24 half-points)
+                                        })
+                                    ]
+                                })
+                            );
+                        });
+                    }
+
+                    // გვერდის გამყოფი გვერდებს შორის
+                    if (includePageBreaks && pIndex < extractedPages.length - 1) {
+                        docChildren.push(new Paragraph({ children: [new PageBreak()] }));
+                    }
+                });
+
+                const doc = new Document({
+                    creator: 'PDF-Word Converter',
+                    title: currentPdfBaseName,
+                    sections: [{
+                        properties: {},
+                        children: docChildren
+                    }]
+                });
+
+                const blob = await Packer.toBlob(doc);
+                triggerBlobDownload(blob, `${currentPdfBaseName}.docx`);
+                showToast('Word (.docx) ფაილი წარმატებით ჩამოიტვირთა!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('შეცდომა Word ფაილის შექმნისას: ' + err.message, 'error');
+            }
+        }
+
+        function clearPdfToWord() {
+            extractedPages = [];
+            document.getElementById('pdf-input').value = '';
+            document.getElementById('pdf-file-card').classList.add('hidden');
+            document.getElementById('pdf-preview-box').classList.add('hidden');
+            document.getElementById('btn-clear-pdf').classList.add('hidden');
+            document.getElementById('pdf-pages-preview').innerHTML = '';
+        }
+
+        // =====================================================================
+        // ნაწილი 2: Word (.docx) -> PDF ლოგიკა
+        // =====================================================================
+        function handleWordSelect(event) {
+            const file = event.target.files[0];
+            if (file) processWordFile(file);
+        }
+
+        async function processWordFile(file) {
+            if (!file.name.toLowerCase().endsWith('.docx')) {
+                showToast('გთხოვთ აირჩიოთ .docx ფორმატის Word ფაილი!', 'error');
+                return;
+            }
+
+            currentWordBaseName = file.name.replace(/\.docx$/i, '');
+            document.getElementById('word-file-name').textContent = file.name;
+            document.getElementById('word-file-meta').textContent = `ზომა: ${formatBytes(file.size)} • მუშავდება...`;
+            document.getElementById('word-file-card').classList.remove('hidden');
+            document.getElementById('btn-clear-word').classList.remove('hidden');
+            document.getElementById('btn-download-pdf').disabled = true;
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+
+                const previewContainer = document.getElementById('a4-preview-content');
+                previewContainer.innerHTML = result.value || '<p class="text-slate-400 italic">დოკუმენტი ცარიელია.</p>';
+
+                document.getElementById('word-file-meta').textContent = `ზომა: ${formatBytes(file.size)} • მზადაა PDF-ში გადასაყვანად`;
+                document.getElementById('word-preview-box').classList.remove('hidden');
+                document.getElementById('btn-download-pdf').disabled = false;
+
+                showToast('Word დოკუმენტი ჩაიტვირთა! შეგიძლიათ ჩამოტვირთოთ PDF.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('ვერ მოხერხდა .docx ფაილის წაკითხვა. დარწმუნდით, რომ ფაილი არ არის დაზიანებული.', 'error');
+            }
+        }
+
+        // HTML A4 პრევიუს გადაყვანა მაღალი ხარისხის PDF-ში (ქართული შრიფტის 100%-იანი შენარჩუნებით)
+        async function downloadPdfFile() {
+            const element = document.getElementById('a4-preview-content');
+            if (!element || !element.innerHTML.trim()) {
+                showToast('ჯერ ატვირთეთ Word (.docx) ფაილი!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-download-pdf');
+            const progWrap = document.getElementById('word-progress-wrap');
+            btn.disabled = true;
+            progWrap.classList.remove('hidden');
+
+            // დროებით მოვაშოროთ ჩრდილი და მომრგვალება სუფთა PDF გვერდებისთვის
+            const originalShadow = element.style.boxShadow;
+            const originalBorderRadius = element.style.borderRadius;
+            element.style.boxShadow = 'none';
+            element.style.borderRadius = '0';
+
+            const orientation = document.getElementById('opt-pdf-orientation').value;
+
+            const opt = {
+                margin: [12, 12, 12, 12], // მმ
+                filename: `${currentWordBaseName}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2, // მაღალი გარჩევადობა (Retina ხარისხი)
+                    useCORS: true,
+                    letterRendering: true,
+                    backgroundColor: '#ffffff'
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: 'a4',
+                    orientation: orientation
+                },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            try {
+                await html2pdf().set(opt).from(element).save();
+                showToast('PDF ფაილი წარმატებით შეიქმნა და ჩამოიტვირთა!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('შეცდომა PDF-ის გენერაციისას: ' + err.message, 'error');
+            } finally {
+                element.style.boxShadow = originalShadow;
+                element.style.borderRadius = originalBorderRadius;
+                btn.disabled = false;
+                progWrap.classList.add('hidden');
+            }
+        }
+
+        function clearWordToPdf() {
+            document.getElementById('word-input').value = '';
+            document.getElementById('word-file-card').classList.add('hidden');
+            document.getElementById('word-preview-box').classList.add('hidden');
+            document.getElementById('btn-clear-word').classList.add('hidden');
+            document.getElementById('a4-preview-content').innerHTML = '';
+        }
+
+        // Blob ფაილის ჩამოტვირთვის დამხმარე ფუნქცია
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    </script>
+</body>
+</html>
