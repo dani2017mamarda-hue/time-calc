@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="დროის კალკულატორი" />
-  <title>დროის სხვაობის კალკულატორი</title>
+  <title>დროის სხვაობა </title>
   <style>
     :root {
       --bg-main: #2d2f33;
@@ -469,7 +469,7 @@
 
   <header>
     <div class="header-left">
-      <h1 id="header-title">დროის სხვაობის კალკულატორი</h1>
+      <h1 id="header-title">დროის  კალკულატორი</h1>
     </div>
     <div class="header-right">
       <div class="lang-switch" role="group" aria-label="Language switcher">
@@ -486,8 +486,8 @@
     <!-- საწყისი დრო -->
     <div class="input-group">
       <div class="input-label-row">
-        <label id="start-label" class="input-label" for="start-h">საწყისი დრო</label>
-        <button type="button" class="now-btn" onclick="setCurrentTime('start')">ახლანდელი დრო</button>
+        <label id="start-label" class="input-label" for="start-h">რეალური დრო</label>
+        <button type="button" class="now-btn" onclick="setCurrentTime('start')">ავტომატურად შეყვანა</button>
       </div>
       <div class="time-box">
         <div class="time-field-wrap">
@@ -510,8 +510,7 @@
     <!-- საბოლოო დრო -->
     <div class="input-group">
       <div class="input-label-row">
-        <label id="end-label" class="input-label" for="end-h">საბოლოო დრო</label>
-        <button type="button" class="now-btn" onclick="setCurrentTime('end')">ახლანდელი დრო</button>
+        <label id="end-label" class="input-label" for="end-h">კამერის დრო</label>
       </div>
       <div class="time-box">
         <div class="time-field-wrap">
@@ -565,7 +564,9 @@
       შეიყვანეთ საწყისი და საბოლოო დრო
     </div>
 
-    <div class="result-card">
+   
+
+       <div class="result-card">
       <div class="grid-3">
         <div class="stat-item">
           <span class="stat-label unit-h">საათი</span>
@@ -581,6 +582,9 @@
         </div>
       </div>
     </div>
+
+
+
   </main>
 
   <footer id="sticky-copyright" class="sticky-copyright">
@@ -592,8 +596,8 @@
   <script>
     const translations = {
       ka: {
-        docTitle: 'დროის სხვაობის კალკულატორი',
-        headerTitle: 'დროის სხვაობის კალკულატორი',
+        docTitle: 'დროის  კალკულატორი',
+        headerTitle: 'დროის  კალკულატორი',
         badge: '24 სთ',
         subtitle: 'სხვაობა ორ დროს შორის',
         startLabel: 'საწყისი დრო',
