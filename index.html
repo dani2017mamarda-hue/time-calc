@@ -44,6 +44,113 @@
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 46px);
     }
 
+    /* --- შსს ჩატვირთვის ეკრანი (Splash Screen) --- */
+    .mia-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #162b4d 0%, #091324 65%, #050b14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    .mia-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .mia-emblem-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      animation: emblemPulse 2s ease-in-out infinite;
+    }
+
+    .mia-emblem-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.25);
+      border-top-color: #d4af37;
+      border-right-color: #3b82f6;
+      animation: spinRing 1.6s linear infinite;
+    }
+
+    .mia-shield {
+      width: 76px;
+      height: 86px;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
+    }
+
+    .mia-title-ka {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .mia-title-en {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #d4af37;
+      text-transform: uppercase;
+      margin-bottom: 26px;
+    }
+
+    .mia-loader-track {
+      width: 220px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .mia-loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #1d4ed8, #38bdf8, #d4af37);
+      border-radius: 4px;
+      animation: loadProgress 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .mia-status-text {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes emblemPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      45% { width: 62%; }
+      80% { width: 88%; }
+      100% { width: 100%; }
+    }
+
+    /* --- ძირითადი აპლიკაციის სტილები --- */
     header {
       width: 100%;
       background-color: var(--bg-header);
@@ -399,6 +506,42 @@
   </style>
 </head>
 <body>
+
+  <!-- შსს ჩატვირთვის ფორმა -->
+  <div id="mia-splash" class="mia-splash" aria-label="იტვირთება...">
+    <div class="mia-emblem-wrap">
+      <div class="mia-emblem-ring"></div>
+      <svg class="mia-shield" viewBox="0 0 100 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shieldBg" x1="50" y1="5" x2="50" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1e3a8a" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+          <linearGradient id="goldTrim" x1="0" y1="0" x2="100" y2="115" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fde047" />
+            <stop offset="50%" stop-color="#d4af37" />
+            <stop offset="100%" stop-color="#92400e" />
+          </linearGradient>
+        </defs>
+        <path d="M50 6L90 22V56C90 83 72 101 50 110C28 101 10 83 10 56V22L50 6Z" fill="url(#shieldBg)" stroke="url(#goldTrim)" stroke-width="4" />
+        <path d="M50 13L83 26.5V55.5C83 78.5 68 94 50 102C32 94 17 78.5 17 55.5V26.5L50 13Z" stroke="rgba(212,175,55,0.35)" stroke-width="1.2" />
+        <circle cx="50" cy="54" r="21" fill="#ffffff" stroke="url(#goldTrim)" stroke-width="2.5" />
+        <path d="M46.5 38H53.5V50.5H66V57.5H53.5V70H46.5V57.5H34V50.5H46.5V38Z" fill="#dc2626" />
+        <path d="M40.5 42.5H42.5V44.5H44.5V46.5H42.5V48.5H40.5V46.5H38.5V44.5H40.5V42.5Z" fill="#dc2626" />
+        <path d="M57.5 42.5H59.5V44.5H61.5V46.5H59.5V48.5H57.5V46.5H55.5V44.5H57.5V42.5Z" fill="#dc2626" />
+        <path d="M40.5 59.5H42.5V61.5H44.5V63.5H42.5V65.5H40.5V63.5H38.5V61.5H40.5V59.5Z" fill="#dc2626" />
+        <path d="M57.5 59.5H59.5V61.5H61.5V63.5H59.5V65.5H57.5V63.5H55.5V61.5H57.5V59.5Z" fill="#dc2626" />
+      </svg>
+    </div>
+
+    <div class="mia-title-ka">საქართველოს შინაგან საქმეთა სამინისტრო</div>
+    <div class="mia-title-en">Ministry of Internal Affairs of Georgia</div>
+
+    <div class="mia-loader-track">
+      <div class="mia-loader-bar"></div>
+    </div>
+    <div id="mia-status-text" class="mia-status-text">სისტემის ჩატვირთვა...</div>
+  </div>
 
   <header>
     <div class="header-left">
@@ -806,7 +949,30 @@
       }, 2000);
     }
 
-    window.addEventListener('DOMContentLoaded', initInputs);
+    function runSplashScreen() {
+      const splash = document.getElementById('mia-splash');
+      const statusText = document.getElementById('mia-status-text');
+
+      setTimeout(() => {
+        if (statusText) statusText.textContent = 'მოდულების ინიციალიზაცია...';
+      }, 750);
+
+      setTimeout(() => {
+        if (statusText) statusText.textContent = 'მზად არის';
+      }, 1450);
+
+      setTimeout(() => {
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => splash.remove(), 600);
+        }
+      }, 1950);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initInputs();
+      runSplashScreen();
+    });
   </script>
 </body>
 </html>
