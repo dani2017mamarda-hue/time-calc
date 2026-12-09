@@ -1,1 +1,969 @@
-ddd
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="დროის კალკულატორი" />
+  <title>დროის სხვაობა</title>
+  <style>
+    :root {
+      --bg-main: #0c1428;
+      --bg-header: #131c36;
+      --bg-card: #161d36;
+      --bg-input: #1b223d;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-focus: #1de9b6;
+      --accent: #1de9b6;
+      --accent-dark: #00bfa5;
+      --text-primary: #ffffff;
+      --text-secondary: #b0b5bd;
+      --text-muted: #848a94;
+      --ahead-bg: rgba(29, 233, 182, 0.14);
+      --ahead-text: #1de9b6;
+      --behind-bg: rgba(255, 138, 101, 0.16);
+      --behind-text: #ff8a65;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 85% 15%, rgba(160, 28, 48, 0.38) 0%, transparent 55%),
+                  radial-gradient(circle at 15% 85%, rgba(130, 20, 38, 0.32) 0%, transparent 55%),
+                  linear-gradient(155deg, #091229 0%, #141736 52%, #291122 100%);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 46px);
+    }
+
+    /* --- შსს ჩატვირთვის ეკრანი (Splash Screen) --- */
+    .mia-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #162b4d 0%, #091324 65%, #050b14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    .mia-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .mia-emblem-wrap {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      animation: emblemPulse 2s ease-in-out infinite;
+    }
+
+    .mia-emblem-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.28);
+      border-top-color: #d4af37;
+      border-right-color: #3b82f6;
+      animation: spinRing 1.6s linear infinite;
+    }
+
+    .mia-logo-img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .mia-title-ka {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .mia-title-en {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #d4af37;
+      text-transform: uppercase;
+      margin-bottom: 26px;
+    }
+
+    .mia-loader-track {
+      width: 220px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .mia-loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #1d4ed8, #38bdf8, #d4af37);
+      border-radius: 4px;
+      animation: loadProgress 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .mia-status-text {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes emblemPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      45% { width: 62%; }
+      80% { width: 88%; }
+      100% { width: 100%; }
+    }
+
+    /* --- ძირითადი აპლიკაციის სტილები --- */
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, #0d1733 0%, #1d1530 100%);
+      padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    header h1 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(29, 233, 182, 0.12);
+      border: 1px solid rgba(29, 233, 182, 0.3);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .header-clear-btn {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent-dark);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .header-clear-btn:active {
+      transform: scale(0.96);
+      opacity: 0.88;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(10, 16, 36, 0.75);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #122622;
+    }
+
+    main {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .section-subtitle {
+      color: var(--accent);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: -4px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-label {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .now-btn {
+      background: transparent;
+      border: 1px solid rgba(29, 233, 182, 0.35);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .now-btn:active {
+      background: rgba(29, 233, 182, 0.18);
+    }
+
+    .time-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: rgba(22, 27, 54, 0.78);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .time-box:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(29, 233, 182, 0.15);
+    }
+
+    .time-field-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .time-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 1.45rem;
+      font-weight: 600;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 0;
+    }
+
+    .time-input::placeholder {
+      color: var(--text-secondary);
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .unit-hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: -2px;
+      user-select: none;
+    }
+
+    .colon {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 0 4px 10px;
+      user-select: none;
+    }
+
+    /* მიმართულების გადამრთველი ბლოკი */
+    .direction-card {
+      background: rgba(20, 24, 48, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .direction-card-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dir-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(10, 15, 34, 0.75);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dir-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .dir-btn.active.auto {
+      background: #3b446b;
+      color: #ffffff;
+    }
+
+    .dir-btn.active.ahead {
+      background: var(--accent);
+      color: #122622;
+    }
+
+    .dir-btn.active.behind {
+      background: #ff8a65;
+      color: #1f1410;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .result-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .copy-btn {
+      background: rgba(22, 27, 54, 0.82);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .copy-btn:active {
+      background: #2b325c;
+      color: #fff;
+    }
+
+    .direction-banner {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: center;
+      background-color: rgba(20, 24, 48, 0.78);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .direction-banner.ahead {
+      background-color: var(--ahead-bg);
+      border-color: rgba(29, 233, 182, 0.35);
+      color: var(--ahead-text);
+    }
+
+    .direction-banner.behind {
+      background-color: var(--behind-bg);
+      border-color: rgba(255, 138, 101, 0.35);
+      color: var(--behind-text);
+    }
+
+    .sticky-copyright {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      background: linear-gradient(90deg, #0d1733 0%, #1d1530 100%);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      z-index: 20;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 52px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0e1429;
+      color: var(--accent);
+      border: 1px solid rgba(29, 233, 182, 0.4);
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- შსს ჩატვირთვის ფორმა -->
+  <div id="mia-splash" class="mia-splash" aria-label="იტვირთება...">
+    <div class="mia-emblem-wrap">
+      <div class="mia-emblem-ring"></div>
+      <img
+        class="mia-logo-img"
+        src="https://i.postimg.cc/gJNdPs2b/Gemini-Generated-Image-obafsxobafsxobaf.png"
+        alt="შსს ლოგო"
+      />
+    </div>
+
+    <div class="mia-title-ka">საქართველოს შინაგან საქმეთა სამინისტრო</div>
+    <div class="mia-title-en">Ministry of Internal Affairs of Georgia</div>
+
+    <div class="mia-loader-track">
+      <div class="mia-loader-bar"></div>
+    </div>
+    <div id="mia-status-text" class="mia-status-text">სისტემის ჩატვირთვა...</div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <h1 id="header-title">დროის კალკულატორი</h1>
+    </div>
+    <div class="header-right">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" id="btn-ka" class="lang-btn active" onclick="setLanguage('ka')">ქართ</button>
+        <button type="button" id="btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+      </div>
+      <span id="header-badge" class="header-badge">24 სთ</span>
+      <button type="button" id="btn-clear" class="header-clear-btn" onclick="clearAll()">გასუფთავება</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="section-subtitle" class="section-subtitle">სხვაობა ორ დროს შორის</div>
+
+    <!-- საწყისი დრო -->
+    <div class="input-group">
+      <div class="input-label-row">
+        <label id="start-label" class="input-label" for="start-h">რეალური დრო</label>
+        <button type="button" class="now-btn" onclick="setCurrentTime('start')">ავტომატურად შეყვანა</button>
+      </div>
+      <div class="time-box">
+        <div class="time-field-wrap">
+          <input id="start-h" class="time-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="სთ" aria-label="საწყისი საათი" />
+          <span class="unit-hint unit-h">საათი</span>
+        </div>
+        <span class="colon">:</span>
+        <div class="time-field-wrap">
+          <input id="start-m" class="time-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="წთ" aria-label="საწყისი წუთი" />
+          <span class="unit-hint unit-m">წუთი</span>
+        </div>
+        <span class="colon">:</span>
+        <div class="time-field-wrap">
+          <input id="start-s" class="time-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="საწყისი წამი" />
+          <span class="unit-hint unit-s">წამი (არასავალდ.)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- საბოლოო დრო -->
+    <div class="input-group">
+      <div class="input-label-row">
+        <label id="end-label" class="input-label" for="end-h">კამერის დრო</label>
+      </div>
+      <div class="time-box">
+        <div class="time-field-wrap">
+          <input id="end-h" class="time-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="სთ" aria-label="საბოლოო საათი" />
+          <span class="unit-hint unit-h">საათი</span>
+        </div>
+        <span class="colon">:</span>
+        <div class="time-field-wrap">
+          <input id="end-m" class="time-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="წთ" aria-label="საბოლოო წუთი" />
+          <span class="unit-hint unit-m">წუთი</span>
+        </div>
+        <span class="colon">:</span>
+        <div class="time-field-wrap">
+          <input id="end-s" class="time-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="საბოლოო წამი" />
+          <span class="unit-hint unit-s">წამი (არასავალდ.)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- კამერის/DVR-ის მიმართულების გადამრთველი -->
+    <div class="direction-card">
+      <div id="dir-card-title" class="direction-card-title">კამერის / DVR დროის მიმართულება</div>
+      <div class="dir-segmented" role="group" aria-label="Camera time direction">
+        <button type="button" id="dir-auto" class="dir-btn auto active" onclick="setDirectionMode('auto')">ავტო</button>
+        <button type="button" id="dir-ahead" class="dir-btn ahead" onclick="setDirectionMode('ahead')">წინ არის (+)</button>
+        <button type="button" id="dir-behind" class="dir-btn behind" onclick="setDirectionMode('behind')">უკან არის (-)</button>
+      </div>
+    </div>
+
+    <!-- შედეგების ბლოკი -->
+    <div class="result-header">
+      <span id="result-title" class="result-title">შედეგი</span>
+      <button type="button" id="btn-copy" class="copy-btn" onclick="copyResult()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="copy-label">კოპირება</span>
+      </button>
+    </div>
+
+    <div id="direction-banner" class="direction-banner">
+      შეიყვანეთ საწყისი და საბოლოო დრო
+    </div>
+  </main>
+
+  <footer id="sticky-copyright" class="sticky-copyright">
+    © 2026 შექმნილია ირაკლი მამარდაშვილის მიერ • ყველა უფლება დაცულია
+  </footer>
+
+  <div id="toast" class="toast">შედეგი დაკოპირდა</div>
+
+  <script>
+    const translations = {
+      ka: {
+        docTitle: 'დროის კალკულატორი',
+        headerTitle: 'დროის კალკულატორი',
+        badge: '24 სთ',
+        subtitle: 'სხვაობა ორ დროს შორის',
+        startLabel: 'რეალური დრო',
+        endLabel: 'კამერის დრო',
+        nowBtn: 'ავტომატურად შეყვანა',
+        phH: 'სთ',
+        phM: 'წთ',
+        unitH: 'საათი',
+        unitM: 'წუთი',
+        unitS: 'წამი (არასავალდ.)',
+        dirCardTitle: 'კამერის / DVR დროის მიმართულება',
+        dirAuto: 'ავტო',
+        dirAhead: 'წინ არის (+)',
+        dirBehind: 'უკან არის (-)',
+        clear: 'გასუფთავება',
+        resultTitle: 'შედეგი',
+        copy: 'კოპირება',
+        promptEnterTimes: 'შეიყვანეთ საწყისი და საბოლოო დრო',
+        toastEnterTimes: 'შეიყვანეთ საწყისი და საბოლოო დრო',
+        toastCopied: 'შედეგი დაკოპირდა',
+        toastCopyFail: 'კოპირება ვერ მოხერხდა',
+        exactMatch: 'დროები ზუსტად ემთხვევა ერთმანეთს (სხვაობა 0)',
+        aheadPrefix: 'კამერის დრო წინ არის',
+        behindPrefix: 'კამერის დრო უკან არის',
+        shortH: 'სთ',
+        shortM: 'წთ',
+        shortS: 'წმ',
+        zeroS: '0 წმ',
+        copyright: '© 2026 შექმნილია ირაკლი მამარდაშვილის მიერ • ყველა უფლება დაცულია'
+      },
+      en: {
+        docTitle: 'Time Difference Calculator',
+        headerTitle: 'Time Difference Calculator',
+        badge: '24H',
+        subtitle: 'Difference Between Two Times',
+        startLabel: 'Real Time',
+        endLabel: 'Camera Time',
+        nowBtn: 'Current Time',
+        phH: 'HH',
+        phM: 'MM',
+        unitH: 'Hours',
+        unitM: 'Minutes',
+        unitS: 'Seconds (optional)',
+        dirCardTitle: 'Camera / DVR Time Direction',
+        dirAuto: 'Auto',
+        dirAhead: 'Ahead (+)',
+        dirBehind: 'Behind (-)',
+        clear: 'Clear',
+        resultTitle: 'Result',
+        copy: 'Copy',
+        promptEnterTimes: 'Enter start and end time',
+        toastEnterTimes: 'Please enter start and end time',
+        toastCopied: 'Result copied',
+        toastCopyFail: 'Could not copy',
+        exactMatch: 'Times are identical (difference 0)',
+        aheadPrefix: 'Camera time is ahead',
+        behindPrefix: 'Camera time is behind',
+        shortH: 'h',
+        shortM: 'm',
+        shortS: 's',
+        zeroS: '0s',
+        copyright: '© 2026 Created by Irakli Mamardashvili • All Rights Reserved'
+      }
+    };
+
+    let currentLang = 'ka';
+    let directionMode = 'auto';
+    let lastDiffSec = null;
+
+    function setDirectionMode(mode) {
+      directionMode = mode;
+      document.getElementById('dir-auto').classList.toggle('active', mode === 'auto');
+      document.getElementById('dir-ahead').classList.toggle('active', mode === 'ahead');
+      document.getElementById('dir-behind').classList.toggle('active', mode === 'behind');
+      calculateDifference();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const tr = translations[lang];
+
+      document.title = tr.docTitle;
+      document.getElementById('header-title').textContent = tr.headerTitle;
+      document.getElementById('header-badge').textContent = tr.badge;
+      document.getElementById('section-subtitle').textContent = tr.subtitle;
+      document.getElementById('start-label').textContent = tr.startLabel;
+      document.getElementById('end-label').textContent = tr.endLabel;
+      document.querySelectorAll('.now-btn').forEach((btn) => { btn.textContent = tr.nowBtn; });
+
+      document.getElementById('start-h').placeholder = tr.phH;
+      document.getElementById('end-h').placeholder = tr.phH;
+      document.getElementById('start-m').placeholder = tr.phM;
+      document.getElementById('end-m').placeholder = tr.phM;
+
+      document.querySelectorAll('.unit-h').forEach((el) => { el.textContent = tr.unitH; });
+      document.querySelectorAll('.unit-m').forEach((el) => { el.textContent = tr.unitM; });
+      document.querySelectorAll('.unit-s').forEach((el) => { el.textContent = tr.unitS; });
+
+      document.getElementById('dir-card-title').textContent = tr.dirCardTitle;
+      document.getElementById('dir-auto').textContent = tr.dirAuto;
+      document.getElementById('dir-ahead').textContent = tr.dirAhead;
+      document.getElementById('dir-behind').textContent = tr.dirBehind;
+
+      document.getElementById('btn-clear').textContent = tr.clear;
+      document.getElementById('result-title').textContent = tr.resultTitle;
+      document.getElementById('copy-label').textContent = tr.copy;
+      document.getElementById('sticky-copyright').textContent = tr.copyright;
+
+      document.getElementById('btn-ka').classList.toggle('active', lang === 'ka');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      if (lastDiffSec !== null) {
+        updateBannerFromDiff(lastDiffSec);
+      } else {
+        document.getElementById('direction-banner').textContent = tr.promptEnterTimes;
+      }
+    }
+
+    const fieldOrder = ['start-h', 'start-m', 'start-s', 'end-h', 'end-m', 'end-s'];
+
+    function initInputs() {
+      fieldOrder.forEach((id, index) => {
+        const el = document.getElementById(id);
+
+        el.addEventListener('input', (e) => {
+          let clean = e.target.value.replace(/\D/g, '');
+          if (clean.length > 2) clean = clean.slice(0, 2);
+
+          const num = parseInt(clean, 10);
+          if (!isNaN(num)) {
+            if (id.endsWith('-h') && num > 24) {
+              clean = '24';
+            } else if (!id.endsWith('-h') && num > 59) {
+              clean = '59';
+            }
+          }
+
+          e.target.value = clean;
+
+          if (clean.length === 2) {
+            if (id === 'start-m' && !document.getElementById('start-s').value) {
+              document.getElementById('end-h').focus();
+            } else if (id === 'end-m') {
+              calculateDifference();
+            } else if (index < fieldOrder.length - 1) {
+              document.getElementById(fieldOrder[index + 1]).focus();
+            }
+          }
+
+          calculateDifference();
+        });
+
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+            document.getElementById(fieldOrder[index - 1]).focus();
+          } else if (e.key === 'Enter') {
+            calculateDifference(true);
+            e.target.blur();
+          }
+        });
+
+        el.addEventListener('blur', (e) => {
+          if (e.target.value.length === 1) {
+            e.target.value = '0' + e.target.value;
+          }
+        });
+      });
+    }
+
+    function setCurrentTime(prefix) {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById(`${prefix}-h`).value = h;
+      document.getElementById(`${prefix}-m`).value = m;
+      document.getElementById(`${prefix}-s`).value = s;
+
+      calculateDifference();
+    }
+
+    function getSecondsFromGroup(prefix) {
+      const hVal = document.getElementById(`${prefix}-h`).value.trim();
+      const mVal = document.getElementById(`${prefix}-m`).value.trim();
+      const sVal = document.getElementById(`${prefix}-s`).value.trim();
+
+      if (hVal === '' && mVal === '' && sVal === '') {
+        return null;
+      }
+
+      const h = parseInt(hVal || '0', 10);
+      const m = parseInt(mVal || '0', 10);
+      const s = parseInt(sVal || '0', 10);
+
+      return h * 3600 + m * 60 + s;
+    }
+
+    function formatHumanDuration(h, m, s) {
+      const tr = translations[currentLang];
+      const parts = [];
+      if (h > 0) parts.push(`${h} ${tr.shortH}`);
+      if (m > 0) parts.push(`${m} ${tr.shortM}`);
+      if (s > 0) parts.push(`${s} ${tr.shortS}`);
+      return parts.length > 0 ? parts.join(' ') : tr.zeroS;
+    }
+
+    function updateBannerFromDiff(diffSec) {
+      const tr = translations[currentLang];
+      const banner = document.getElementById('direction-banner');
+      const absSec = Math.abs(diffSec);
+      const hours = Math.floor(absSec / 3600);
+      const minutes = Math.floor((absSec % 3600) / 60);
+      const seconds = absSec % 60;
+      const humanText = formatHumanDuration(hours, minutes, seconds);
+
+      banner.classList.remove('ahead', 'behind');
+      if (diffSec === 0) {
+        banner.textContent = tr.exactMatch;
+      } else if (diffSec > 0) {
+        banner.classList.add('ahead');
+        banner.textContent = `${tr.aheadPrefix}: +${humanText}`;
+      } else {
+        banner.classList.add('behind');
+        banner.textContent = `${tr.behindPrefix}: -${humanText}`;
+      }
+    }
+
+    function calculateDifference(manualClick = false) {
+      const tr = translations[currentLang];
+      const startSec = getSecondsFromGroup('start');
+      const endSec = getSecondsFromGroup('end');
+
+      if (startSec === null || endSec === null) {
+        if (manualClick) {
+          showToast(tr.toastEnterTimes);
+        }
+        resetDisplayOnly();
+        return;
+      }
+
+      let diffSec = endSec - startSec;
+
+      if (directionMode === 'ahead') {
+        if (diffSec < 0) {
+          diffSec += 24 * 3600;
+        }
+      } else if (directionMode === 'behind') {
+        if (diffSec > 0) {
+          diffSec -= 24 * 3600;
+        }
+      }
+
+      lastDiffSec = diffSec;
+      updateBannerFromDiff(diffSec);
+    }
+
+    function resetDisplayOnly() {
+      lastDiffSec = null;
+      const banner = document.getElementById('direction-banner');
+      banner.classList.remove('ahead', 'behind');
+      banner.textContent = translations[currentLang].promptEnterTimes;
+    }
+
+    function clearAll() {
+      fieldOrder.forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      setDirectionMode('auto');
+      resetDisplayOnly();
+      document.getElementById('start-h').focus();
+    }
+
+    function copyResult() {
+      const tr = translations[currentLang];
+      const status = document.getElementById('direction-banner').textContent;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = status;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(tr.toastCopied);
+      } catch (err) {
+        showToast(tr.toastCopyFail);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    function runSplashScreen() {
+      const splash = document.getElementById('mia-splash');
+      const statusText = document.getElementById('mia-status-text');
+
+      setTimeout(() => {
+        if (statusText) statusText.textContent = 'მოდულების ინიციალიზაცია...';
+      }, 750);
+
+      setTimeout(() => {
+        if (statusText) statusText.textContent = 'მზად არის';
+      }, 1450);
+
+      setTimeout(() => {
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => splash.remove(), 600);
+        }
+      }, 1950);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initInputs();
+      runSplashScreen();
+    });
+  </script>
+</body>
+</html>
