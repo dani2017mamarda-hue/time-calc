@@ -1,1 +1,577 @@
-დ
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>დროის კალკულატორი</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #071026;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(220, 38, 38, 0.34) 0%, transparent 52%),
+        radial-gradient(circle at 18% 82%, rgba(185, 28, 28, 0.28) 0%, transparent 55%),
+        linear-gradient(150deg, #071026 0%, #101938 52%, #2a0d1b 100%);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .card {
+      background: rgba(15, 23, 48, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 20px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      width: 100%;
+      max-width: 360px;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(7, 13, 30, 0.8);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #94a3b8;
+      transition: all 0.15s ease;
+      line-height: 1.2;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+    }
+
+    .group {
+      margin-bottom: 13px;
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      background: rgba(9, 16, 36, 0.88);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input::placeholder {
+      color: #64748b;
+      font-weight: 400;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .row > div {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      width: 100%;
+    }
+
+    .action-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 44px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-add:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-sub {
+      background: rgba(23, 37, 74, 0.92);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .btn-sub:hover {
+      background: rgba(30, 48, 96, 0.96);
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 13px 14px;
+      background: linear-gradient(135deg, rgba(16, 29, 64, 0.92), rgba(56, 15, 32, 0.72));
+      border-radius: 13px;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      text-align: center;
+      display: none;
+    }
+
+    .result-time {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .result-day {
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fda4af;
+      line-height: 1.3;
+    }
+
+    .error {
+      color: #fca5a5;
+      background: rgba(153, 27, 27, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin-top: 12px;
+      text-align: center;
+      display: none;
+      line-height: 1.35;
+    }
+
+    .copyright {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* --- ფიქსირებული ჩატვირთვის ეკრანი (Static Splash Screen) --- */
+    .mia-splash {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #162b4d 0%, #091324 65%, #050b14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .mia-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .mia-emblem-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .mia-emblem-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.45);
+      border-top-color: #d4af37;
+      border-right-color: #3b82f6;
+    }
+
+    .mia-logo-img {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .mia-title-ka {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.35;
+      margin-bottom: 6px;
+      max-width: 320px;
+    }
+
+    .mia-title-en {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      color: #d4af37;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      max-width: 320px;
+    }
+
+    .mia-loader-track {
+      width: 210px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .mia-loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #1d4ed8, #38bdf8, #d4af37);
+      border-radius: 4px;
+      animation: loadProgress 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .mia-status-text {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      45% { width: 62%; }
+      80% { width: 88%; }
+      100% { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ფიქსირებული ჩატვირთვის ეკრანი -->
+<div id="mia-splash" class="mia-splash" aria-label="იტვირთება...">
+  <div class="mia-emblem-wrap">
+    <div class="mia-emblem-ring"></div>
+    <img
+      class="mia-logo-img"
+      src="https://plain-eeur-prod-public.komododecks.com/202612/09/wEIMdXNictx6IDkrbSP8/image.jpg"
+      alt="შსს ლოგო"
+    />
+  </div>
+
+  <div class="mia-title-ka">საქართველოს შინაგან საქმეთა სამინისტრო</div>
+  <div class="mia-title-en">Ministry of Internal Affairs of Georgia</div>
+
+  <div class="mia-loader-track">
+    <div class="mia-loader-bar"></div>
+  </div>
+  <div id="mia-status-text" class="mia-status-text">სისტემის ჩატვირთვა...</div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 id="titleText">დროის გამოთვლა</h2>
+    <div class="lang-switch" role="group" aria-label="Language switcher">
+      <button type="button" id="btnKa" class="lang-btn active" onclick="setLanguage('ka')">ქართ</button>
+      <button type="button" id="btnEn" class="lang-btn" onclick="setLanguage('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label id="startTimeLabel" for="startTime">საწყისი დრო</label>
+    <input type="text" id="startTime" inputmode="numeric" placeholder="მაგ: 13:00" maxlength="5" oninput="formatTimeInput(this)">
+  </div>
+
+  <div class="row group">
+    <div>
+      <label id="hoursLabel" for="hours">საათი</label>
+      <input type="number" id="hours" inputmode="numeric" placeholder="" min="0">
+    </div>
+    <div>
+      <label id="minutesLabel" for="minutes">წუთი</label>
+      <input type="number" id="minutes" inputmode="numeric" placeholder="" min="0">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button type="button" id="btnAdd" class="action-btn btn-add" onclick="calculate(1)">+ დამატება</button>
+    <button type="button" id="btnSub" class="action-btn btn-sub" onclick="calculate(-1)">− გამოკლება</button>
+  </div>
+
+  <div id="errorMsg" class="error">გთხოვთ შეიყვანოთ სწორი დრო (მაგ: 13:00)</div>
+
+  <div id="resultBox" class="result-box">
+    <div id="resultTime" class="result-time"></div>
+    <div id="resultDay" class="result-day"></div>
+  </div>
+
+  <div id="copyrightText" class="copyright">
+    © 2026 შექმნილია ირაკლი მამარდაშვილის მიერ • ყველა უფლება დაცულია
+  </div>
+</div>
+
+<script>
+  const translations = {
+    ka: {
+      pageTitle: 'დროის კალკულატორი',
+      title: 'დროის კალკულატორი',
+      startTime: 'საწყისი დრო',
+      placeholder: 'მაგ: 13:00',
+      hours: 'საათი',
+      minutes: 'წუთი',
+      add: '+ დამატება',
+      sub: '− გამოკლება',
+      error: 'გთხოვთ შეიყვანოთ სწორი დრო (მაგ: 13:00)',
+      sameDay: 'იმავე დღეს',
+      nextDay: 'მომდევნო დღეს (+1 დღე)',
+      daysAfter: (d) => `${d} დღის შემდეგ (+${d} დღე)`,
+      prevDay: 'წინა დღეს (-1 დღე)',
+      daysAgo: (d) => `${Math.abs(d)} დღის წინ (${d} დღე)`,
+      copyright: '© 2026 შექმნილია ირაკლი მამარდაშვილის მიერ • ყველა უფლება დაცულია'
+    },
+    en: {
+      pageTitle: 'Time Calculator',
+      title: 'Time Calculator',
+      startTime: 'Start Time',
+      placeholder: 'e.g. 13:00',
+      hours: 'Hours',
+      minutes: 'Minutes',
+      add: '+ Add',
+      sub: '− Subtract',
+      error: 'Please enter a valid time (e.g. 13:00)',
+      sameDay: 'Same day',
+      nextDay: 'Next day (+1 day)',
+      daysAfter: (d) => `${d} days later (+${d} days)`,
+      prevDay: 'Previous day (-1 day)',
+      daysAgo: (d) => `${Math.abs(d)} days ago (${d} days)`,
+      copyright: '© 2026 Created by Irakli Mamardashvili • All Rights Reserved'
+    }
+  };
+
+  let currentLang = 'ka';
+  let lastDayDiff = null;
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    const t = translations[lang];
+
+    document.title = t.pageTitle;
+    document.getElementById('titleText').textContent = t.title;
+    document.getElementById('startTimeLabel').textContent = t.startTime;
+    document.getElementById('startTime').placeholder = t.placeholder;
+    document.getElementById('hoursLabel').textContent = t.hours;
+    document.getElementById('minutesLabel').textContent = t.minutes;
+    document.getElementById('btnAdd').textContent = t.add;
+    document.getElementById('btnSub').textContent = t.sub;
+    document.getElementById('errorMsg').textContent = t.error;
+    document.getElementById('copyrightText').textContent = t.copyright;
+
+    document.getElementById('btnKa').classList.toggle('active', lang === 'ka');
+    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+
+    if (lastDayDiff !== null && document.getElementById('resultBox').style.display === 'block') {
+      document.getElementById('resultDay').innerText = formatDayText(lastDayDiff, lang);
+    }
+  }
+
+  function formatDayText(dayDiff, lang) {
+    const t = translations[lang];
+    if (dayDiff === 1) return t.nextDay;
+    if (dayDiff > 1) return t.daysAfter(dayDiff);
+    if (dayDiff === -1) return t.prevDay;
+    if (dayDiff < -1) return t.daysAgo(dayDiff);
+    return t.sameDay;
+  }
+
+  function formatTimeInput(input) {
+    let val = input.value.replace(/\D/g, '');
+    if (val.length >= 3) {
+      val = val.slice(0, 2) + ':' + val.slice(2, 4);
+    }
+    input.value = val;
+  }
+
+  function calculate(direction) {
+    const timeStr = document.getElementById('startTime').value.trim();
+    const hInput = parseInt(document.getElementById('hours').value, 10) || 0;
+    const mInput = parseInt(document.getElementById('minutes').value, 10) || 0;
+
+    const errorEl = document.getElementById('errorMsg');
+    const resultBox = document.getElementById('resultBox');
+
+    const parts = timeStr.split(':');
+    if (parts.length !== 2) {
+      errorEl.style.display = 'block';
+      resultBox.style.display = 'none';
+      lastDayDiff = null;
+      return;
+    }
+
+    const startH = parseInt(parts[0], 10);
+    const startM = parseInt(parts[1], 10);
+
+    if (isNaN(startH) || isNaN(startM) || startH < 0 || startH > 23 || startM < 0 || startM > 59) {
+      errorEl.style.display = 'block';
+      resultBox.style.display = 'none';
+      lastDayDiff = null;
+      return;
+    }
+
+    errorEl.style.display = 'none';
+
+    const startTotalMins = (startH * 60) + startM;
+    const deltaMins = ((hInput * 60) + mInput) * direction;
+    const finalTotalMins = startTotalMins + deltaMins;
+
+    const dayDiff = Math.floor(finalTotalMins / 1440);
+    const normalizedMins = ((finalTotalMins % 1440) + 1440) % 1440;
+
+    const resH = String(Math.floor(normalizedMins / 60)).padStart(2, '0');
+    const resM = String(normalizedMins % 60).padStart(2, '0');
+
+    lastDayDiff = dayDiff;
+    document.getElementById('resultTime').innerText = `${resH}:${resM}`;
+    document.getElementById('resultDay').innerText = formatDayText(dayDiff, currentLang);
+    resultBox.style.display = 'block';
+  }
+
+  function runSplashScreen() {
+    const splash = document.getElementById('mia-splash');
+    const statusText = document.getElementById('mia-status-text');
+
+    setTimeout(() => {
+      if (statusText) statusText.textContent = 'მოდულების ინიციალიზაცია...';
+    }, 750);
+
+    setTimeout(() => {
+      if (statusText) statusText.textContent = 'მზად არის';
+    }, 1450);
+
+    setTimeout(() => {
+      if (splash) {
+        splash.classList.add('hidden');
+        setTimeout(() => splash.remove(), 500);
+      }
+    }, 1950);
+  }
+
+  window.addEventListener('DOMContentLoaded', runSplashScreen);
+</script>
+
+</body>
+</html>
