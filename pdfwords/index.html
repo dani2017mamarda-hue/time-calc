@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ka">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Universal Converter | PDF • Word • Excel • Photo</title>
+    <title>უნივერსალური კონვერტერი | PDF • Word • Excel • ფოტო</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -34,7 +34,7 @@
             -webkit-tap-highlight-color: transparent;
         }
         body {
-            font-family: 'Inter', 'Noto Sans Georgian', sans-serif;
+            font-family: 'Noto Sans Georgian', 'Inter', sans-serif;
             background-color: #f1f5f9;
             color: #0f172a;
             padding-bottom: 98px; /* ადგილი ქვედა ფიქსირებული მენიუსა და საავტორო ზოლისთვის */
@@ -53,7 +53,7 @@
             padding-bottom: env(safe-area-inset-bottom, 6px);
         }
         .pdf-render-box {
-            font-family: 'Inter', 'Noto Sans Georgian', sans-serif;
+            font-family: 'Noto Sans Georgian', 'Inter', sans-serif;
             background: #ffffff;
             color: #111827;
             padding: 24px 28px;
@@ -91,23 +91,23 @@
                 <i class="fa-solid fa-arrows-rotate text-lg"></i>
             </div>
             <div class="min-w-0">
-                <h1 id="app-title" class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">File Converter</h1>
-                <p id="header-author" class="text-[10px] sm:text-[11px] font-semibold text-blue-600 truncate">© Irakli Mamardashvili</p>
+                <h1 id="app-title" class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">ფაილების კონვერტერი</h1>
+                <p id="header-author" class="text-[10px] sm:text-[11px] font-semibold text-blue-600 truncate">© ირაკლი მამარდაშვილი</p>
             </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
             <span id="badge-local" class="hidden sm:inline-flex text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full items-center gap-1">
-                <i class="fa-solid fa-lock text-[10px]"></i> Local
+                <i class="fa-solid fa-lock text-[10px]"></i> ლოკალური
             </span>
 
-            <!-- ენის გადამრთველი (EN / ქართ) -->
+            <!-- ენის გადამრთველი (ქართ / EN) -->
             <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200">
-                <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-sm transition">
-                    EN
-                </button>
-                <button onclick="setLanguage('ka')" id="lang-btn-ka" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+                <button onclick="setLanguage('ka')" id="lang-btn-ka" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-sm transition">
                     ქართ
+                </button>
+                <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+                    EN
                 </button>
             </div>
         </div>
@@ -117,7 +117,7 @@
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[480px] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
         <div class="bg-slate-900/95 backdrop-blur text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-xs sm:text-sm">
             <i id="toast-icon" class="fa-solid fa-circle-info text-blue-400 text-base shrink-0"></i>
-            <span id="toast-msg" class="leading-snug">Notification</span>
+            <span id="toast-msg" class="leading-snug">შეტყობინება</span>
         </div>
     </div>
 
@@ -136,15 +136,15 @@
                     PDF → Excel (.xlsx)
                 </button>
                 <button onclick="setSubMode('pdf', 'pdf2img')" id="chip-pdf-pdf2img" class="sub-chip-pdf shrink-0 px-4 py-2.5 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">
-                    PDF → Images (PNG)
+                    PDF → ფოტოები (PNG)
                 </button>
             </div>
 
             <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 id="pdf-mode-title" class="text-sm font-bold text-slate-900">Convert PDF to Word</h2>
+                    <h2 id="pdf-mode-title" class="text-sm font-bold text-slate-900">PDF ფაილის გადაყვანა Word-ში</h2>
                     <button onclick="resetPdfSection()" id="btn-reset-pdf" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
-                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-pdf">Clear</span>
+                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-pdf">გასუფთავება</span>
                     </button>
                 </div>
 
@@ -153,8 +153,8 @@
                     <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-2.5 text-xl">
                         <i class="fa-solid fa-file-pdf"></i>
                     </div>
-                    <p id="lbl-select-pdf" class="text-sm font-semibold text-slate-800">Select PDF File</p>
-                    <p id="lbl-tap-pdf" class="text-xs text-slate-500 mt-1">Tap to upload a file</p>
+                    <p id="lbl-select-pdf" class="text-sm font-semibold text-slate-800">აირჩიეთ PDF ფაილი</p>
+                    <p id="lbl-tap-pdf" class="text-xs text-slate-500 mt-1">შეეხეთ ფაილის ასატვირთად</p>
                 </div>
 
                 <div id="pdf-info-box" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-3">
@@ -164,13 +164,13 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <p id="pdf-name" class="text-xs font-bold text-slate-900 truncate">file.pdf</p>
-                            <p id="pdf-meta" class="text-[11px] text-slate-500">0 KB • 0 pages</p>
+                            <p id="pdf-meta" class="text-[11px] text-slate-500">0 KB • 0 გვერდი</p>
                         </div>
                     </div>
 
                     <div id="pdf-prog-wrap" class="hidden space-y-1">
                         <div class="flex justify-between text-[11px] font-medium text-slate-600">
-                            <span id="pdf-prog-text">Processing...</span>
+                            <span id="pdf-prog-text">მუშავდება...</span>
                             <span id="pdf-prog-pct">0%</span>
                         </div>
                         <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -180,23 +180,23 @@
 
                     <button onclick="executePdfConversion()" id="btn-pdf-action" disabled class="w-full min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-slate-300 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-red-600/20 transition">
                         <i class="fa-solid fa-download"></i>
-                        <span id="btn-pdf-action-text">Download Word (.docx)</span>
+                        <span id="btn-pdf-action-text">Word (.docx) ჩამოტვირთვა</span>
                     </button>
                 </div>
             </div>
 
             <div id="pdf-text-preview-card" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-700"><i class="fa-regular fa-pen-to-square text-blue-600 mr-1.5"></i><span id="lbl-extracted-text">Extracted Text (Editable)</span></span>
-                    <span id="pdf-words-badge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">0 words</span>
+                    <span class="text-xs font-bold text-slate-700"><i class="fa-regular fa-pen-to-square text-blue-600 mr-1.5"></i><span id="lbl-extracted-text">ამოღებული ტექსტი (რედაქტირებადი)</span></span>
+                    <span id="pdf-words-badge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">0 სიტყვა</span>
                 </div>
                 <div id="pdf-pages-list" class="space-y-3 max-h-[340px] overflow-y-auto"></div>
             </div>
 
             <div id="pdf-images-preview-card" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-700"><i class="fa-regular fa-images text-emerald-600 mr-1.5"></i><span id="lbl-pdf-pages-img">PDF Pages as Images</span></span>
-                    <button onclick="downloadAllPdfImages()" id="btn-dl-all-imgs" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">Download All</button>
+                    <span class="text-xs font-bold text-slate-700"><i class="fa-regular fa-images text-emerald-600 mr-1.5"></i><span id="lbl-pdf-pages-img">PDF გვერდები სურათებად</span></span>
+                    <button onclick="downloadAllPdfImages()" id="btn-dl-all-imgs" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">ყველას გადმოწერა</button>
                 </div>
                 <div id="pdf-rendered-images" class="grid grid-cols-2 gap-3"></div>
             </div>
@@ -217,9 +217,9 @@
 
             <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 id="word-mode-title" class="text-sm font-bold text-slate-900">Convert Word to PDF</h2>
+                    <h2 id="word-mode-title" class="text-sm font-bold text-slate-900">Word ფაილის გადაყვანა PDF-ში</h2>
                     <button onclick="resetWordSection()" id="btn-reset-word" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
-                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-word">Clear</span>
+                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-word">გასუფთავება</span>
                     </button>
                 </div>
 
@@ -228,8 +228,8 @@
                     <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2.5 text-xl">
                         <i class="fa-solid fa-file-word"></i>
                     </div>
-                    <p id="lbl-select-word" class="text-sm font-semibold text-slate-800">Select Word (.docx) File</p>
-                    <p id="lbl-sub-word" class="text-xs text-slate-500 mt-1">Full Unicode & Georgian font support</p>
+                    <p id="lbl-select-word" class="text-sm font-semibold text-slate-800">აირჩიეთ Word (.docx) ფაილი</p>
+                    <p id="lbl-sub-word" class="text-xs text-slate-500 mt-1">სრული ქართული შრიფტის მხარდაჭერა</p>
                 </div>
 
                 <div id="word-info-box" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-3">
@@ -245,13 +245,13 @@
 
                     <button onclick="executeWordConversion()" id="btn-word-action" disabled class="w-full min-h-[48px] rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition">
                         <i class="fa-solid fa-download"></i>
-                        <span id="btn-word-action-text">Download PDF File</span>
+                        <span id="btn-word-action-text">PDF ფაილის ჩამოტვირთვა</span>
                     </button>
                 </div>
             </div>
 
             <div id="word-preview-card" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2">
-                <p class="text-xs font-bold text-slate-700"><i class="fa-regular fa-eye text-blue-600 mr-1.5"></i><span id="lbl-doc-preview">Document Preview</span></p>
+                <p class="text-xs font-bold text-slate-700"><i class="fa-regular fa-eye text-blue-600 mr-1.5"></i><span id="lbl-doc-preview">დოკუმენტის წინასწარი სახე</span></p>
                 <div class="border border-slate-200 rounded-2xl overflow-hidden max-h-[380px] overflow-y-auto">
                     <div id="word-html-preview" class="pdf-render-box" contenteditable="true"></div>
                 </div>
@@ -273,9 +273,9 @@
 
             <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 id="excel-mode-title" class="text-sm font-bold text-slate-900">Convert Excel Table to PDF</h2>
+                    <h2 id="excel-mode-title" class="text-sm font-bold text-slate-900">Excel ცხრილის გადაყვანა PDF-ში</h2>
                     <button onclick="resetExcelSection()" id="btn-reset-excel" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
-                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-excel">Clear</span>
+                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-excel">გასუფთავება</span>
                     </button>
                 </div>
 
@@ -284,8 +284,8 @@
                     <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2.5 text-xl">
                         <i class="fa-solid fa-file-excel"></i>
                     </div>
-                    <p id="lbl-select-excel" class="text-sm font-semibold text-slate-800">Select Excel File (.xlsx, .xls, .csv)</p>
-                    <p id="lbl-sub-excel" class="text-xs text-slate-500 mt-1">Clean spreadsheet conversion with full font support</p>
+                    <p id="lbl-select-excel" class="text-sm font-semibold text-slate-800">აირჩიეთ Excel ფაილი (.xlsx, .xls, .csv)</p>
+                    <p id="lbl-sub-excel" class="text-xs text-slate-500 mt-1">ცხრილების სუფთა კონვერტაცია ქართული შრიფტით</p>
                 </div>
 
                 <div id="excel-info-box" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-3">
@@ -300,21 +300,21 @@
                     </div>
 
                     <div id="excel-sheet-selector-wrap" class="hidden">
-                        <label id="lbl-select-sheet" class="block text-[11px] font-semibold text-slate-600 mb-1">Select Worksheet (Sheet):</label>
+                        <label id="lbl-select-sheet" class="block text-[11px] font-semibold text-slate-600 mb-1">აირჩიეთ სამუშაო გვერდი (Sheet):</label>
                         <select id="excel-sheet-select" onchange="renderSelectedExcelSheet()" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs font-medium text-slate-800"></select>
                     </div>
 
                     <button onclick="executeExcelConversion()" id="btn-excel-action" disabled class="w-full min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition">
                         <i class="fa-solid fa-download"></i>
-                        <span id="btn-excel-action-text">Download PDF File</span>
+                        <span id="btn-excel-action-text">PDF ფაილის ჩამოტვირთვა</span>
                     </button>
                 </div>
             </div>
 
             <div id="excel-preview-card" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-table text-emerald-600 mr-1.5"></i><span id="lbl-table-preview">Table Preview</span></span>
-                    <span id="excel-rows-badge" class="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-lg font-medium">0 rows</span>
+                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-table text-emerald-600 mr-1.5"></i><span id="lbl-table-preview">ცხრილის გადახედვა</span></span>
+                    <span id="excel-rows-badge" class="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-lg font-medium">0 სტრიქონი</span>
                 </div>
                 <div class="border border-slate-200 rounded-2xl overflow-x-auto max-h-[360px] overflow-y-auto">
                     <div id="excel-table-preview" class="pdf-render-box !p-3"></div>
@@ -328,10 +328,10 @@
         <section id="view-photo" class="hidden space-y-4">
             <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button onclick="setSubMode('photo', 'img2pdf')" id="chip-photo-img2pdf" class="sub-chip-photo shrink-0 px-4 py-2.5 rounded-2xl text-xs font-semibold bg-purple-600 text-white shadow-sm">
-                    Photos → PDF
+                    ფოტოები → PDF
                 </button>
                 <button onclick="setSubMode('photo', 'img2word')" id="chip-photo-img2word" class="sub-chip-photo shrink-0 px-4 py-2.5 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">
-                    Photos → Word (.docx)
+                    ფოტოები → Word (.docx)
                 </button>
                 <button onclick="setSubMode('photo', 'img2format')" id="chip-photo-img2format" class="sub-chip-photo shrink-0 px-4 py-2.5 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">
                     JPG ↔ PNG ↔ WEBP
@@ -340,9 +340,9 @@
 
             <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 id="photo-mode-title" class="text-sm font-bold text-slate-900">Merge Photos into PDF</h2>
+                    <h2 id="photo-mode-title" class="text-sm font-bold text-slate-900">ფოტოების გაერთიანება PDF-ში</h2>
                     <button onclick="resetPhotoSection()" id="btn-reset-photo" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
-                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-photo">Delete</span>
+                        <i class="fa-solid fa-xmark mr-1"></i><span id="lbl-clear-photo">წაშლა</span>
                     </button>
                 </div>
 
@@ -351,14 +351,14 @@
                     <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-2.5 text-xl">
                         <i class="fa-solid fa-images"></i>
                     </div>
-                    <p id="lbl-select-photo" class="text-sm font-semibold text-slate-800">Select Photos from Gallery</p>
-                    <p id="lbl-sub-photo" class="text-xs text-slate-500 mt-1">You can select one or multiple photos at once</p>
+                    <p id="lbl-select-photo" class="text-sm font-semibold text-slate-800">აირჩიეთ ფოტოები გალერეიდან</p>
+                    <p id="lbl-sub-photo" class="text-xs text-slate-500 mt-1">შეგიძლიათ მონიშნოთ ერთი ან რამდენიმე ფოტო ერთდროულად</p>
                 </div>
 
                 <div id="photo-format-options" class="hidden bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label id="lbl-target-format" class="block text-[11px] font-semibold text-slate-600 mb-1">Target Format:</label>
+                            <label id="lbl-target-format" class="block text-[11px] font-semibold text-slate-600 mb-1">სასურველი ფორმატი:</label>
                             <select id="photo-target-format" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800">
                                 <option value="image/jpeg">JPG (.jpg)</option>
                                 <option value="image/png">PNG (.png)</option>
@@ -366,7 +366,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1"><span id="lbl-quality">Quality</span>: <span id="photo-qual-label">92%</span></label>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1"><span id="lbl-quality">ხარისხი</span>: <span id="photo-qual-label">92%</span></label>
                             <input type="range" id="photo-quality" min="30" max="100" value="92" oninput="document.getElementById('photo-qual-label').textContent = this.value + '%'" class="w-full mt-2 accent-purple-600">
                         </div>
                     </div>
@@ -374,14 +374,14 @@
 
                 <div id="photo-preview-wrap" class="hidden space-y-3">
                     <div class="flex items-center justify-between text-xs text-slate-600">
-                        <span id="photo-count-label" class="font-semibold">0 photos selected</span>
-                        <button onclick="document.getElementById('input-photo').click()" id="btn-add-more-photos" class="text-purple-600 font-semibold">+ Add more</button>
+                        <span id="photo-count-label" class="font-semibold">არჩეულია 0 ფოტო</span>
+                        <button onclick="document.getElementById('input-photo').click()" id="btn-add-more-photos" class="text-purple-600 font-semibold">+ დამატება</button>
                     </div>
                     <div id="photo-grid" class="grid grid-cols-3 gap-2.5"></div>
 
                     <button onclick="executePhotoConversion()" id="btn-photo-action" class="w-full min-h-[48px] rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-purple-600/20 transition">
                         <i class="fa-solid fa-download"></i>
-                        <span id="btn-photo-action-text">Create PDF File</span>
+                        <span id="btn-photo-action-text">PDF ფაილის შექმნა</span>
                     </button>
                 </div>
             </div>
@@ -408,12 +408,12 @@
             </button>
             <button onclick="switchCategory('photo')" id="nav-photo" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-slate-900 transition">
                 <i class="fa-solid fa-image text-lg mb-0.5"></i>
-                <span id="nav-photo-lbl" class="text-[11px] font-semibold">Photo</span>
+                <span id="nav-photo-lbl" class="text-[11px] font-semibold">ფოტო</span>
             </button>
         </div>
         <!-- მუდმივად ხილული საავტორო უფლების ზოლი -->
         <div id="sticky-copyright" class="text-center text-[10px] font-semibold text-slate-500 border-t border-slate-100 mt-1 pt-1 pb-0.5 tracking-wide">
-            © 2026 Created by Irakli Mamardashvili • All Rights Reserved
+            © 2026 შექმნილია ირაკლი მამარდაშვილის მიერ • ყველა უფლება დაცულია
         </div>
     </nav>
 
@@ -424,7 +424,7 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    // ენების ლექსიკონი (პირველი ენა: ინგლისური)
+    // ენების ლექსიკონი (მთავარი ენა: ქართული)
     const i18n = {
         en: {
             docTitle: 'Universal Converter | PDF • Word • Excel • Photo',
@@ -627,7 +627,7 @@
     };
 
     const state = {
-        lang: 'en', // საწყისი ენა: ინგლისური
+        lang: 'ka', // მთავარი ენა: ქართული
         category: 'pdf',
         subMode: {
             pdf: 'pdf2word',
@@ -1480,8 +1480,8 @@
         renderPhotoGrid();
     }
 
-    // ინიციალიზაცია ინგლისურ ენაზე
-    setLanguage('en');
+    // ინიციალიზაცია ქართულ ენაზე
+    setLanguage('ka');
 </script>
 </body>
 </html>
