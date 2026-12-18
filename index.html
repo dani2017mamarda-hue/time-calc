@@ -2,10 +2,11 @@
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="დროის სხვაობა" />
+  <meta name="theme-color" content="#0d1733" />
   <title>დროის სხვაობა</title>
   <style>
     :root {
@@ -26,142 +27,56 @@
       --behind-text: #ff8a65;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: clip;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans Georgian", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: radial-gradient(circle at 85% 15%, rgba(160, 28, 48, 0.38) 0%, transparent 55%),
                   radial-gradient(circle at 15% 85%, rgba(130, 20, 38, 0.32) 0%, transparent 55%),
                   linear-gradient(155deg, #091229 0%, #141736 52%, #291122 100%);
       background-color: var(--bg-main);
       color: var(--text-primary);
+      min-height: 100vh;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 52px);
+      overflow-x: clip;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
     }
 
-    /* --- ჩატვირთვის ეკრანი (Splash Screen) --- */
-    .mia-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 35%, #162b4d 0%, #091324 65%, #050b14 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+    button, input {
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
     }
 
-    .mia-splash.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
-    .mia-emblem-wrap {
-      position: relative;
-      width: 128px;
-      height: 128px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 22px;
-      animation: emblemPulse 2s ease-in-out infinite;
+    input[type="number"] {
+      -moz-appearance: textfield;
     }
 
-    .mia-emblem-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 2px solid rgba(212, 175, 55, 0.28);
-      border-top-color: #d4af37;
-      border-right-color: #3b82f6;
-      animation: spinRing 1.6s linear infinite;
-    }
-
-    .mia-logo-img {
-      width: 96px;
-      height: 96px;
-      object-fit: contain;
-      border-radius: 50%;
-      background: #ffffff;
-      padding: 6px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
-    }
-
-    .mia-title-ka {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: #ffffff;
-      text-transform: uppercase;
-      line-height: 1.4;
-      margin-bottom: 6px;
-    }
-
-    .mia-title-en {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 2px;
-      color: #d4af37;
-      text-transform: uppercase;
-      margin-bottom: 26px;
-    }
-
-    .mia-loader-track {
-      width: 220px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .mia-loader-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #1d4ed8, #38bdf8, #d4af37);
-      border-radius: 4px;
-      animation: loadProgress 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-    }
-
-    .mia-status-text {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      letter-spacing: 0.4px;
-    }
-
-    @keyframes spinRing {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes emblemPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-
-    @keyframes loadProgress {
-      0% { width: 0%; }
-      45% { width: 62%; }
-      80% { width: 88%; }
-      100% { width: 100%; }
-    }
-
-    /* --- ძირითადი აპლიკაციის სტილები --- */
     header {
       width: 100%;
       background: linear-gradient(90deg, #0d1733 0%, #1d1530 100%);
-      padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 12px;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 14px) 12px calc(env(safe-area-inset-left, 0px) + 14px);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
@@ -169,19 +84,22 @@
       gap: 8px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
+    }
+
+    .header-left, .header-right, .time-field-wrap, .adjust-field, .lookup-group, .cal-box {
+      min-width: 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 0;
     }
 
     header h1 {
-      font-size: 1.02rem;
-      font-weight: 600;
+      font-size: 1rem;
+      font-weight: 700;
       letter-spacing: 0.2px;
       color: var(--text-primary);
       white-space: nowrap;
@@ -213,11 +131,10 @@
       color: #ffffff;
       background: var(--accent-dark);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.1s, opacity 0.15s;
     }
 
     .header-clear-btn:active {
@@ -242,7 +159,6 @@
       padding: 4px 8px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
 
     .lang-btn.active {
@@ -253,7 +169,7 @@
     main {
       width: 100%;
       max-width: 480px;
-      padding: 16px 16px 28px;
+      padding: 16px calc(env(safe-area-inset-right, 0px) + 14px) 24px calc(env(safe-area-inset-left, 0px) + 14px);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -270,7 +186,7 @@
 
     .section-subtitle {
       color: var(--accent);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
     }
 
@@ -278,15 +194,14 @@
       background: rgba(22, 27, 54, 0.85);
       border: 1px solid rgba(29, 233, 182, 0.35);
       color: var(--accent);
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
 
     .date-toggle-btn.active {
@@ -295,29 +210,18 @@
       color: #ffffff;
     }
 
-    .date-toggle-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* დღის / რიცხვის დამატებითი პანელი */
     .day-options-panel {
       display: none;
-      background: rgba(20, 24, 48, 0.85);
+      background: rgba(20, 24, 48, 0.9);
       border: 1px solid rgba(29, 233, 182, 0.3);
       border-radius: 10px;
       padding: 10px 12px;
       flex-direction: column;
       gap: 10px;
-      animation: fadeSlide 0.18s ease;
     }
 
     .day-options-panel.open {
       display: flex;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .day-mode-tabs {
@@ -334,12 +238,11 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 6px 8px;
+      padding: 7px 8px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
 
     .day-mode-tab.active {
@@ -379,16 +282,17 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     .cal-num-input {
-      width: 38px;
-      background: rgba(10, 15, 34, 0.7);
+      width: 40px;
+      background: rgba(10, 15, 34, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 6px;
       outline: none;
       color: var(--text-primary);
-      font-size: 0.95rem;
+      font-size: 16px;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
@@ -396,20 +300,13 @@
     }
 
     .cal-num-input.year-inp {
-      width: 54px;
+      width: 62px;
       color: var(--text-secondary);
-      font-size: 0.88rem;
     }
 
     .cal-num-input:focus {
       border-color: var(--border-focus);
       color: var(--text-primary);
-    }
-
-    .cal-num-input::placeholder {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 500;
     }
 
     .cal-sep {
@@ -430,10 +327,6 @@
       padding: 8px 10px;
     }
 
-    .offset-days-row:focus-within {
-      border-color: var(--border-focus);
-    }
-
     .offset-label {
       font-size: 0.8rem;
       font-weight: 600;
@@ -444,16 +337,17 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .step-btn {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 6px;
       border: 1px solid var(--border-subtle);
       background: rgba(10, 15, 34, 0.75);
       color: var(--text-primary);
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -461,27 +355,18 @@
       justify-content: center;
     }
 
-    .step-btn:active {
-      background: rgba(29, 233, 182, 0.2);
-      border-color: var(--accent);
-    }
-
     .offset-input {
-      width: 58px;
-      background: rgba(10, 15, 34, 0.7);
+      width: 64px;
+      background: rgba(10, 15, 34, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 6px;
       outline: none;
       color: var(--accent);
-      font-size: 1rem;
+      font-size: 16px;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
       padding: 4px;
-    }
-
-    .offset-input:focus {
-      border-color: var(--border-focus);
     }
 
     .input-group {
@@ -494,6 +379,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .input-label {
@@ -507,11 +393,11 @@
       border: 1px solid rgba(29, 233, 182, 0.35);
       color: var(--accent);
       font-size: 0.75rem;
-      font-weight: 500;
-      padding: 3px 9px;
+      font-weight: 600;
+      padding: 5px 10px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s;
+      white-space: nowrap;
     }
 
     .now-btn:active {
@@ -522,11 +408,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background-color: rgba(22, 27, 54, 0.78);
+      background-color: rgba(22, 27, 54, 0.82);
       border: 1.5px solid var(--border-subtle);
       border-radius: 10px;
       padding: 8px 10px;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .time-box:focus-within {
@@ -547,7 +432,7 @@
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 1.45rem;
+      font-size: 22px;
       font-weight: 600;
       text-align: center;
       font-variant-numeric: tabular-nums;
@@ -571,13 +456,12 @@
       font-size: 1.4rem;
       font-weight: 700;
       color: var(--text-secondary);
-      padding: 0 4px 10px;
+      padding: 0 4px 12px;
       user-select: none;
     }
 
-    /* მიმართულების გადამრთველი ბლოკი */
     .direction-card {
-      background: rgba(20, 24, 48, 0.78);
+      background: rgba(20, 24, 48, 0.82);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       padding: 10px 12px;
@@ -608,28 +492,16 @@
       color: var(--text-secondary);
       font-size: 0.76rem;
       font-weight: 700;
-      padding: 8px 6px;
+      padding: 9px 6px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
       text-align: center;
       line-height: 1.25;
     }
 
-    .dir-btn.active.auto {
-      background: #3b446b;
-      color: #ffffff;
-    }
-
-    .dir-btn.active.ahead {
-      background: var(--accent);
-      color: #122622;
-    }
-
-    .dir-btn.active.behind {
-      background: #ff8a65;
-      color: #1f1410;
-    }
+    .dir-btn.active.auto { background: #3b446b; color: #ffffff; }
+    .dir-btn.active.ahead { background: var(--accent); color: #122622; }
+    .dir-btn.active.behind { background: #ff8a65; color: #1f1410; }
 
     .result-header {
       display: flex;
@@ -645,16 +517,17 @@
     }
 
     .copy-btn {
-      background: rgba(22, 27, 54, 0.82);
+      background: rgba(22, 27, 54, 0.88);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
       font-size: 0.78rem;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 7px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
 
     .copy-btn:active {
@@ -669,10 +542,10 @@
       font-weight: 600;
       text-align: center;
       line-height: 1.5;
-      background-color: rgba(20, 24, 48, 0.78);
+      background-color: rgba(20, 24, 48, 0.82);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
-      transition: all 0.2s ease;
+      overflow-wrap: anywhere;
     }
 
     .direction-banner.ahead {
@@ -702,29 +575,124 @@
       font-weight: 700;
     }
 
-    /* --- DVR-ზე საძიებო რიცხვისა და დროის კალკულატორი --- */
-    .lookup-card {
-      background: rgba(18, 23, 46, 0.85);
-      border: 1px solid rgba(29, 233, 182, 0.25);
-      border-radius: 10px;
+    .adjust-card, .lookup-card {
+      background: rgba(18, 23, 46, 0.9);
+      border: 1px solid rgba(29, 233, 182, 0.28);
+      border-radius: 12px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
 
-    .lookup-header {
+    .adjust-header, .lookup-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .lookup-title {
+    .adjust-title, .lookup-title {
       font-size: 0.86rem;
       font-weight: 700;
       color: var(--accent);
     }
+
+    .adjust-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(29, 233, 182, 0.12);
+      border: 1px solid rgba(29, 233, 182, 0.28);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .adjust-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.8fr 0.8fr;
+      gap: 8px;
+    }
+
+    .adjust-field {
+      background: rgba(10, 15, 34, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .adjust-field:focus-within {
+      border-color: var(--border-focus);
+    }
+
+    .adjust-field label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .adjust-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .adjust-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    .adj-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .adj-btn:active { transform: scale(0.97); }
+    .adj-btn-add { background: var(--accent); color: #0b201c; }
+    .adj-btn-sub {
+      background: rgba(255, 138, 101, 0.18);
+      color: #ff9e80;
+      border: 1px solid rgba(255, 138, 101, 0.4);
+    }
+    .adj-btn-sync {
+      background: rgba(59, 68, 107, 0.75);
+      color: #ffffff;
+      border: 1px solid var(--border-subtle);
+      padding: 11px 12px;
+    }
+
+    .adjust-result {
+      background: rgba(10, 15, 34, 0.75);
+      border: 1px solid rgba(29, 233, 182, 0.25);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .adjust-result-main { display: flex; flex-direction: column; gap: 2px; }
+    .adjust-result-time { font-size: 1.35rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .adjust-result-day { font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+    .adjust-error { font-size: 0.78rem; color: #ff8a65; text-align: center; display: none; }
 
     .lookup-inputs-row {
       display: flex;
@@ -738,15 +706,15 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(10, 15, 34, 0.65);
+      background: rgba(10, 15, 34, 0.7);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 6px 8px;
+      flex: 1 1 165px;
+      justify-content: center;
     }
 
-    .lookup-group:focus-within {
-      border-color: var(--border-focus);
-    }
+    .lookup-group:focus-within { border-color: var(--border-focus); }
 
     .lookup-inp {
       width: 34px;
@@ -754,28 +722,15 @@
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 0.96rem;
+      font-size: 16px;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
       padding: 2px 0;
     }
 
-    .lookup-inp.yr {
-      width: 48px;
-      color: var(--text-secondary);
-      font-size: 0.88rem;
-    }
-
-    .lookup-inp:focus {
-      color: var(--accent);
-    }
-
-    .lookup-inp::placeholder {
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 500;
-    }
+    .lookup-inp.yr { width: 56px; color: var(--text-secondary); }
+    .lookup-inp:focus { color: var(--accent); }
 
     .lookup-output {
       background: rgba(29, 233, 182, 0.1);
@@ -795,7 +750,6 @@
       font-size: 1.05rem;
       font-weight: 700;
       color: var(--accent);
-      letter-spacing: 0.3px;
     }
 
     .sticky-copyright {
@@ -817,7 +771,7 @@
 
     .toast {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 16px) + 52px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 58px);
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #0e1429;
@@ -839,31 +793,16 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    @media (max-width: 390px) {
+      .adjust-row { grid-template-columns: 1fr 1fr 1fr; }
+      .adjust-actions { grid-template-columns: 1fr 1fr; }
+      .adj-btn-sync { grid-column: 1 / -1; }
+      header h1 { font-size: 0.92rem; }
+    }
   </style>
 </head>
 <body>
-
-  <!-- ჩატვირთვის ფორმა -->
-  <div id="mia-splash" class="mia-splash" aria-label="იტვირთება...">
-    <div class="mia-emblem-wrap">
-      <div class="mia-emblem-ring"></div>
-      <img
-        id="splash-logo"
-        class="mia-logo-img"
-        src="./logo.jpg"
-        alt="ლოგო"
-        onerror="handleLogoError(this)"
-      />
-    </div>
-
-    <div class="mia-title-ka">საქართველოს შინაგან საქმეთა სამინისტრო</div>
-    <div class="mia-title-en">Ministry of Internal Affairs of Georgia</div>
-
-    <div class="mia-loader-track">
-      <div class="mia-loader-bar"></div>
-    </div>
-    <div id="mia-status-text" class="mia-status-text">სისტემის ჩატვირთვა...</div>
-  </div>
 
   <header>
     <div class="header-left">
@@ -888,14 +827,12 @@
       </button>
     </div>
 
-    <!-- დღეების / კალენდარული რიცხვის სურვილისამებრი ბლოკი -->
     <div id="day-options-panel" class="day-options-panel">
       <div class="day-mode-tabs" role="group" aria-label="Day calculation mode">
         <button type="button" id="tab-cal" class="day-mode-tab active" onclick="setDaySubMode('calendar')">რიცხვი / თარიღი</button>
         <button type="button" id="tab-offset" class="day-mode-tab" onclick="setDaySubMode('offset')">დღეების რაოდენობა</button>
       </div>
 
-      <!-- რიცხვის / თარიღის რეჟიმი -->
       <div id="cal-mode-box" class="calendar-stack">
         <div class="cal-box">
           <span id="cal-start-title" class="cal-box-label">რეალური რიცხვი:</span>
@@ -920,7 +857,6 @@
         </div>
       </div>
 
-      <!-- პირდაპირი დღეების რაოდენობის რეჟიმი -->
       <div id="offset-mode-box" class="offset-days-row" style="display: none;">
         <span id="offset-days-label" class="offset-label">დღეების რაოდენობა (კამერა):</span>
         <div class="offset-controls">
@@ -931,7 +867,6 @@
       </div>
     </div>
 
-    <!-- საწყისი დრო -->
     <div class="input-group">
       <div class="input-label-row">
         <label id="start-label" class="input-label" for="start-h">რეალური დრო</label>
@@ -955,7 +890,6 @@
       </div>
     </div>
 
-    <!-- საბოლოო დრო -->
     <div class="input-group">
       <div class="input-label-row">
         <label id="end-label" class="input-label" for="end-h">კამერის დრო</label>
@@ -978,7 +912,6 @@
       </div>
     </div>
 
-    <!-- კამერის/DVR-ის მიმართულების გადამრთველი -->
     <div class="direction-card">
       <div id="dir-card-title" class="direction-card-title">კამერის / DVR დროის მიმართულება</div>
       <div class="dir-segmented" role="group" aria-label="Camera time direction">
@@ -988,7 +921,6 @@
       </div>
     </div>
 
-    <!-- შედეგების ბლოკი -->
     <div class="result-header">
       <span id="result-title" class="result-title">შედეგი</span>
       <button type="button" id="btn-copy" class="copy-btn" onclick="copyResult()">
@@ -1004,7 +936,46 @@
       შეიყვანეთ საწყისი და საბოლოო დრო
     </div>
 
-    <!-- DVR-ზე საძიებო რიცხვისა და დროის კალკულატორი -->
+    <div id="adjust-card" class="adjust-card">
+      <div class="adjust-header">
+        <span id="adjust-title" class="adjust-title">სხვაობის მიმატება / გამოკლება</span>
+        <span id="adjust-diff-pill" class="adjust-pill">სხვაობა: 00:00</span>
+      </div>
+
+      <div class="adjust-row">
+        <div class="adjust-field">
+          <label id="adj-base-label" for="adj-base-time">დრო (HH:MM)</label>
+          <input id="adj-base-time" type="text" inputmode="numeric" maxlength="5" placeholder="მაგ: 13:00" oninput="formatAdjBaseInput(this)" />
+        </div>
+        <div class="adjust-field">
+          <label id="adj-h-label" for="adj-hours">სთ</label>
+          <input id="adj-hours" type="number" inputmode="numeric" min="0" placeholder="0" />
+        </div>
+        <div class="adjust-field">
+          <label id="adj-m-label" for="adj-minutes">წთ</label>
+          <input id="adj-minutes" type="number" inputmode="numeric" min="0" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="adjust-actions">
+        <button type="button" id="adj-btn-add" class="adj-btn adj-btn-add" onclick="calculateAdjusted(1)">+ დამატება</button>
+        <button type="button" id="adj-btn-sub" class="adj-btn adj-btn-sub" onclick="calculateAdjusted(-1)">− გამოკლება</button>
+        <button type="button" id="adj-btn-sync" class="adj-btn adj-btn-sync" onclick="syncDiffToAdjust(true)">⇄ სხვაობა</button>
+      </div>
+
+      <div id="adjust-error" class="adjust-error">გთხოვთ შეიყვანოთ სწორი დრო (მაგ: 13:00)</div>
+
+      <div id="adjust-result" class="adjust-result" style="display: none;">
+        <div class="adjust-result-main">
+          <div id="adjust-result-time" class="adjust-result-time">00:00</div>
+          <div id="adjust-result-day" class="adjust-result-day"></div>
+        </div>
+        <button type="button" class="copy-btn" onclick="copyAdjustedResult()">
+          <span id="adj-copy-label">კოპირება</span>
+        </button>
+      </div>
+    </div>
+
     <div id="lookup-card" class="lookup-card" style="display: none;">
       <div class="lookup-header">
         <span id="lookup-title" class="lookup-title">რა რიცხვი და დრო ვნახო DVR-ზე:</span>
@@ -1014,20 +985,20 @@
       </div>
 
       <div class="lookup-inputs-row">
-        <div class="lookup-group" title="რეალური ფაქტის თარიღი">
-          <input id="target-day" class="lookup-inp" type="text" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="ფაქტის რიცხვი" />
+        <div class="lookup-group">
+          <input id="target-day" class="lookup-inp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" aria-label="ფაქტის რიცხვი" />
           <span class="cal-sep">.</span>
-          <input id="target-mon" class="lookup-inp" type="text" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="ფაქტის თვე" />
+          <input id="target-mon" class="lookup-inp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" aria-label="ფაქტის თვე" />
           <span class="cal-sep">.</span>
-          <input id="target-year" class="lookup-inp yr" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="ფაქტის წელი" />
+          <input id="target-year" class="lookup-inp yr" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="YYYY" aria-label="ფაქტის წელი" />
         </div>
 
-        <div class="lookup-group" title="რეალური ფაქტის დრო">
-          <input id="target-h" class="lookup-inp" type="text" inputmode="numeric" maxlength="2" placeholder="სთ" aria-label="ფაქტის საათი" />
+        <div class="lookup-group">
+          <input id="target-h" class="lookup-inp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="სთ" aria-label="ფაქტის საათი" />
           <span class="cal-sep">:</span>
-          <input id="target-m" class="lookup-inp" type="text" inputmode="numeric" maxlength="2" placeholder="წთ" aria-label="ფაქტის წუთი" />
+          <input id="target-m" class="lookup-inp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="წთ" aria-label="ფაქტის წუთი" />
           <span class="cal-sep">:</span>
-          <input id="target-s" class="lookup-inp" type="text" inputmode="numeric" maxlength="2" placeholder="00" aria-label="ფაქტის წამი" />
+          <input id="target-s" class="lookup-inp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="ფაქტის წამი" />
         </div>
       </div>
 
@@ -1044,114 +1015,69 @@
   <div id="toast" class="toast">შედეგი დაკოპირდა</div>
 
   <script>
-    function handleLogoError(imgEl) {
-      if (imgEl.dataset.fallbackApplied) return;
-      imgEl.dataset.fallbackApplied = '1';
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-        <circle cx="48" cy="48" r="46" fill="#0f2342" stroke="#d4af37" stroke-width="3"/>
-        <path d="M48 16 L74 27 V49 C74 65 62 76 48 81 C34 76 22 65 22 49 V27 Z" fill="#1e3a8a" stroke="#d4af37" stroke-width="2.5"/>
-        <circle cx="48" cy="48" r="11" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-        <circle cx="48" cy="48" r="3.5" fill="#d4af37"/>
-      </svg>`;
-      imgEl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
     const translations = {
       ka: {
-        docTitle: 'დროის სხვაობა',
-        headerTitle: 'DVR/NVR',
-        badge: '24 სთ',
-        subtitle: 'სხვაობა ორ დროს შორის',
-        dayToggle: 'დღე / რიცხვი',
-        tabCal: 'რიცხვი / თარიღი',
-        tabOffset: 'დღეების რაოდენობა',
-        calStartTitle: 'რეალური რიცხვი:',
-        calEndTitle: 'კამერის რიცხვი:',
-        offsetDaysLabel: 'დღეების რაოდენობა (კამერა):',
-        startLabel: 'რეალური დრო',
-        endLabel: 'კამერის დრო',
-        nowBtn: 'ავტომატურად შეყვანა',
-        phH: 'სთ',
-        phM: 'წთ',
-        unitH: 'საათი',
-        unitM: 'წუთი',
-        unitS: 'წამი (არასავალდ.)',
-        dirCardTitle: 'კამერის / DVR დროის მიმართულება',
-        dirAuto: 'ავტო',
-        dirAhead: 'წინ არის (+)',
-        dirBehind: 'უკან არის (-)',
-        clear: 'გასუფთავება',
-        resultTitle: 'შედეგი',
-        copy: 'კოპირება',
+        docTitle: 'დროის სხვაობა', headerTitle: 'DVR/NVR', badge: '24 სთ',
+        subtitle: 'სხვაობა ორ დროს შორის', dayToggle: 'დღე / რიცხვი',
+        tabCal: 'რიცხვი / თარიღი', tabOffset: 'დღეების რაოდენობა',
+        calStartTitle: 'რეალური რიცხვი:', calEndTitle: 'კამერის რიცხვი:',
+        offsetDaysLabel: 'დღეების რაოდენობა (კამერა):', startLabel: 'რეალური დრო',
+        endLabel: 'კამერის დრო', nowBtn: 'ავტომატურად შეყვანა', phH: 'სთ', phM: 'წთ',
+        unitH: 'საათი', unitM: 'წუთი', unitS: 'წამი (არასავალდ.)',
+        dirCardTitle: 'კამერის / DVR დროის მიმართულება', dirAuto: 'ავტო',
+        dirAhead: 'წინ არის (+)', dirBehind: 'უკან არის (-)', clear: 'გასუფთავება',
+        resultTitle: 'შედეგი', copy: 'კოპირება',
         promptEnterTimes: 'შეიყვანეთ საწყისი და საბოლოო დრო',
         toastEnterTimes: 'შეიყვანეთ საწყისი და საბოლოო დრო',
-        toastCopied: 'შედეგი დაკოპირდა',
-        toastCopyFail: 'კოპირება ვერ მოხერხდა',
+        toastCopied: 'შედეგი დაკოპირდა', toastCopyFail: 'კოპირება ვერ მოხერხდა',
         exactMatch: 'დროები ზუსტად ემთხვევა ერთმანეთს (სხვაობა 0)',
-        aheadPrefix: 'კამერის დრო წინ არის',
-        behindPrefix: 'კამერის დრო უკან არის',
-        dvrNowIs: 'ახლა DVR-ზე აჩვენებს:',
+        aheadPrefix: 'კამერის დრო წინ არის', behindPrefix: 'კამერის დრო უკან არის',
+        dvrNowIs: 'ახლა DVR-ზე აჩვენებს:', adjustTitle: 'სხვაობის მიმატება / გამოკლება',
+        diffPillPrefix: 'სხვაობა', adjBaseLabel: 'დრო (HH:MM)', adjBasePh: 'მაგ: 13:00',
+        adjHLabel: 'სთ', adjMLabel: 'წთ', adjAdd: '+ დამატება', adjSub: '− გამოკლება',
+        adjSync: '⇄ სხვაობა', adjError: 'გთხოვთ შეიყვანოთ სწორი დრო (მაგ: 13:00)',
+        sameDay: 'იმავე დღეს', nextDay: 'მომდევნო დღეს (+1 დღე)',
+        daysAfter: (d) => `${d} დღის შემდეგ (+${d} დღე)`,
+        prevDay: 'წინა დღეს (-1 დღე)', daysAgo: (d) => `${Math.abs(d)} დღის წინ (${d} დღე)`,
         lookupTitle: 'რა რიცხვი და დრო ვნახო DVR-ზე:',
         lookupHint: 'ჩაწერეთ ფაქტის რეალური რიცხვი და დრო ზემოთ',
         lookupResultLabel: 'DVR-ზე უნდა ნახოთ ეს რიცხვი და დრო:',
-        shortD: 'დღე',
-        shortH: 'სთ',
-        shortM: 'წთ',
-        shortS: 'წმ',
-        zeroS: '0 წმ',
+        shortD: 'დღე', shortH: 'სთ', shortM: 'წთ', shortS: 'წმ', zeroS: '0 წმ',
         copyright: '© 2026 შექმნილია ირაკლი მამარდაშვილის მიერ'
       },
       en: {
-        docTitle: 'Time Difference Calculator',
-        headerTitle: 'DVR/NVR',
-        badge: '24H',
-        subtitle: 'Difference Between Two Times',
-        dayToggle: 'Day / Date',
-        tabCal: 'Date / Day #',
-        tabOffset: 'Days Count',
-        calStartTitle: 'Real Date:',
-        calEndTitle: 'Camera Date:',
-        offsetDaysLabel: 'Days count (Camera):',
-        startLabel: 'Real Time',
-        endLabel: 'Camera Time',
-        nowBtn: 'Current Time',
-        phH: 'HH',
-        phM: 'MM',
-        unitH: 'Hours',
-        unitM: 'Minutes',
-        unitS: 'Seconds (optional)',
-        dirCardTitle: 'Camera / DVR Time Direction',
-        dirAuto: 'Auto',
-        dirAhead: 'Ahead (+)',
-        dirBehind: 'Behind (-)',
-        clear: 'Clear',
-        resultTitle: 'Result',
-        copy: 'Copy',
+        docTitle: 'Time Difference Calculator', headerTitle: 'DVR/NVR', badge: '24H',
+        subtitle: 'Difference Between Two Times', dayToggle: 'Day / Date',
+        tabCal: 'Date / Day #', tabOffset: 'Days Count',
+        calStartTitle: 'Real Date:', calEndTitle: 'Camera Date:',
+        offsetDaysLabel: 'Days count (Camera):', startLabel: 'Real Time',
+        endLabel: 'Camera Time', nowBtn: 'Current Time', phH: 'HH', phM: 'MM',
+        unitH: 'Hours', unitM: 'Minutes', unitS: 'Seconds (optional)',
+        dirCardTitle: 'Camera / DVR Time Direction', dirAuto: 'Auto',
+        dirAhead: 'Ahead (+)', dirBehind: 'Behind (-)', clear: 'Clear',
+        resultTitle: 'Result', copy: 'Copy',
         promptEnterTimes: 'Enter start and end time',
         toastEnterTimes: 'Please enter start and end time',
-        toastCopied: 'Result copied',
-        toastCopyFail: 'Could not copy',
+        toastCopied: 'Result copied', toastCopyFail: 'Could not copy',
         exactMatch: 'Times are identical (difference 0)',
-        aheadPrefix: 'Camera time is ahead',
-        behindPrefix: 'Camera time is behind',
-        dvrNowIs: 'DVR currently shows:',
+        aheadPrefix: 'Camera time is ahead', behindPrefix: 'Camera time is behind',
+        dvrNowIs: 'DVR currently shows:', adjustTitle: 'Add / Subtract Difference',
+        diffPillPrefix: 'Diff', adjBaseLabel: 'Time (HH:MM)', adjBasePh: 'e.g. 13:00',
+        adjHLabel: 'H', adjMLabel: 'M', adjAdd: '+ Add', adjSub: '− Subtract',
+        adjSync: '⇄ Diff', adjError: 'Please enter a valid time (e.g. 13:00)',
+        sameDay: 'Same day', nextDay: 'Next day (+1 day)',
+        daysAfter: (d) => `${d} days later (+${d} days)`,
+        prevDay: 'Previous day (-1 day)', daysAgo: (d) => `${Math.abs(d)} days ago (${d} days)`,
         lookupTitle: 'Date & Time to check on DVR:',
         lookupHint: 'Enter the real incident date and time above',
         lookupResultLabel: 'Check this date and time on DVR:',
-        shortD: 'd',
-        shortH: 'h',
-        shortM: 'm',
-        shortS: 's',
-        zeroS: '0s',
+        shortD: 'd', shortH: 'h', shortM: 'm', shortS: 's', zeroS: '0s',
         copyright: '© 2026 Created by Irakli Mamardashvili'
       }
     };
 
-    let currentLang = 'ka';
-    let directionMode = 'auto';
-    let dayPanelOpen = false;
-    let daySubMode = 'calendar';
-    let lastDiffSec = null;
+    let currentLang = 'ka', directionMode = 'auto', dayPanelOpen = false, daySubMode = 'calendar';
+    let lastDiffSec = null, lastAdjDayDiff = null, lastAdjDirection = null;
 
     function toggleDayPanel() {
       dayPanelOpen = !dayPanelOpen;
@@ -1171,8 +1097,7 @@
 
     function stepOffsetDays(delta) {
       const inp = document.getElementById('offset-days');
-      const current = parseInt(inp.value, 10) || 0;
-      const next = Math.max(-3650, Math.min(3650, current + delta));
+      const next = Math.max(-3650, Math.min(3650, (parseInt(inp.value, 10) || 0) + delta));
       inp.value = next === 0 ? '' : String(next);
       calculateDifference();
     }
@@ -1191,46 +1116,34 @@
       const tr = translations[lang];
 
       document.title = tr.docTitle;
-      document.getElementById('header-title').textContent = tr.headerTitle;
-      document.getElementById('header-badge').textContent = tr.badge;
-      document.getElementById('section-subtitle').textContent = tr.subtitle;
-      document.getElementById('day-toggle-label').textContent = tr.dayToggle;
-      document.getElementById('tab-cal').textContent = tr.tabCal;
-      document.getElementById('tab-offset').textContent = tr.tabOffset;
-      document.getElementById('cal-start-title').textContent = tr.calStartTitle;
-      document.getElementById('cal-end-title').textContent = tr.calEndTitle;
-      document.getElementById('offset-days-label').textContent = tr.offsetDaysLabel;
-
-      document.getElementById('start-label').textContent = tr.startLabel;
-      document.getElementById('end-label').textContent = tr.endLabel;
+      const ids = {
+        'header-title': 'headerTitle', 'header-badge': 'badge', 'section-subtitle': 'subtitle',
+        'day-toggle-label': 'dayToggle', 'tab-cal': 'tabCal', 'tab-offset': 'tabOffset',
+        'cal-start-title': 'calStartTitle', 'cal-end-title': 'calEndTitle',
+        'offset-days-label': 'offsetDaysLabel', 'start-label': 'startLabel', 'end-label': 'endLabel',
+        'dir-card-title': 'dirCardTitle', 'dir-auto': 'dirAuto', 'dir-ahead': 'dirAhead',
+        'dir-behind': 'dirBehind', 'adjust-title': 'adjustTitle', 'adj-base-label': 'adjBaseLabel',
+        'adj-h-label': 'adjHLabel', 'adj-m-label': 'adjMLabel', 'adj-btn-add': 'adjAdd',
+        'adj-btn-sub': 'adjSub', 'adj-btn-sync': 'adjSync', 'adjust-error': 'adjError',
+        'adj-copy-label': 'copy', 'btn-clear': 'clear', 'result-title': 'resultTitle',
+        'copy-label': 'copy', 'lookup-title': 'lookupTitle', 'lookup-copy-label': 'copy',
+        'sticky-copyright': 'copyright'
+      };
+      Object.entries(ids).forEach(([id, key]) => { document.getElementById(id).textContent = tr[key]; });
       document.querySelectorAll('.now-btn').forEach((btn) => { btn.textContent = tr.nowBtn; });
-
-      document.getElementById('start-h').placeholder = tr.phH;
-      document.getElementById('end-h').placeholder = tr.phH;
-      document.getElementById('start-m').placeholder = tr.phM;
-      document.getElementById('end-m').placeholder = tr.phM;
-      document.getElementById('target-h').placeholder = tr.phH;
-      document.getElementById('target-m').placeholder = tr.phM;
-
+      ['start-h', 'end-h', 'target-h'].forEach((id) => { document.getElementById(id).placeholder = tr.phH; });
+      ['start-m', 'end-m', 'target-m'].forEach((id) => { document.getElementById(id).placeholder = tr.phM; });
+      document.getElementById('adj-base-time').placeholder = tr.adjBasePh;
       document.querySelectorAll('.unit-h').forEach((el) => { el.textContent = tr.unitH; });
       document.querySelectorAll('.unit-m').forEach((el) => { el.textContent = tr.unitM; });
       document.querySelectorAll('.unit-s').forEach((el) => { el.textContent = tr.unitS; });
-
-      document.getElementById('dir-card-title').textContent = tr.dirCardTitle;
-      document.getElementById('dir-auto').textContent = tr.dirAuto;
-      document.getElementById('dir-ahead').textContent = tr.dirAhead;
-      document.getElementById('dir-behind').textContent = tr.dirBehind;
-
-      document.getElementById('btn-clear').textContent = tr.clear;
-      document.getElementById('result-title').textContent = tr.resultTitle;
-      document.getElementById('copy-label').textContent = tr.copy;
-      document.getElementById('lookup-title').textContent = tr.lookupTitle;
-      document.getElementById('lookup-copy-label').textContent = tr.copy;
-      document.getElementById('sticky-copyright').textContent = tr.copyright;
-
       document.getElementById('btn-ka').classList.toggle('active', lang === 'ka');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
 
+      updateAdjustPill();
+      if (lastAdjDayDiff !== null && document.getElementById('adjust-result').style.display === 'flex') {
+        document.getElementById('adjust-result-day').textContent = formatDayText(lastAdjDayDiff, lang);
+      }
       if (lastDiffSec !== null) {
         updateBannerFromDiff(lastDiffSec);
         updateLookupCalculation();
@@ -1242,66 +1155,31 @@
     const fieldOrder = ['start-h', 'start-m', 'start-s', 'end-h', 'end-m', 'end-s'];
 
     function initInputs() {
-      const now = new Date();
-      const curYear = String(now.getFullYear());
-      document.getElementById('start-year').value = curYear;
-      document.getElementById('end-year').value = curYear;
-      document.getElementById('target-year').value = curYear;
+      const curYear = String(new Date().getFullYear());
+      ['start-year', 'end-year', 'target-year'].forEach((id) => { document.getElementById(id).value = curYear; });
 
       fieldOrder.forEach((id, index) => {
         const el = document.getElementById(id);
-
         el.addEventListener('input', (e) => {
-          let clean = e.target.value.replace(/\D/g, '');
-          if (clean.length > 2) clean = clean.slice(0, 2);
-
+          let clean = e.target.value.replace(/\D/g, '').slice(0, 2);
           const num = parseInt(clean, 10);
-          if (!isNaN(num)) {
-            if (id.endsWith('-h') && num > 24) {
-              clean = '24';
-            } else if (!id.endsWith('-h') && num > 59) {
-              clean = '59';
-            }
-          }
-
+          if (!isNaN(num)) clean = id.endsWith('-h') && num > 24 ? '24' : (!id.endsWith('-h') && num > 59 ? '59' : clean);
           e.target.value = clean;
-
           if (clean.length === 2) {
-            if (id === 'start-m' && !document.getElementById('start-s').value) {
-              document.getElementById('end-h').focus();
-            } else if (id === 'end-m') {
-              calculateDifference();
-            } else if (index < fieldOrder.length - 1) {
-              document.getElementById(fieldOrder[index + 1]).focus();
-            }
+            if (id === 'start-m' && !document.getElementById('start-s').value) document.getElementById('end-h').focus();
+            else if (id === 'end-m') calculateDifference();
+            else if (index < fieldOrder.length - 1) document.getElementById(fieldOrder[index + 1]).focus();
           }
-
           calculateDifference();
         });
-
         el.addEventListener('keydown', (e) => {
-          if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
-            document.getElementById(fieldOrder[index - 1]).focus();
-          } else if (e.key === 'Enter') {
-            calculateDifference(true);
-            e.target.blur();
-          }
+          if (e.key === 'Backspace' && e.target.value === '' && index > 0) document.getElementById(fieldOrder[index - 1]).focus();
+          else if (e.key === 'Enter') { calculateDifference(true); e.target.blur(); }
         });
-
-        el.addEventListener('blur', (e) => {
-          if (e.target.value.length === 1) {
-            e.target.value = '0' + e.target.value;
-          }
-        });
+        el.addEventListener('blur', (e) => { if (e.target.value.length === 1) e.target.value = '0' + e.target.value; });
       });
 
-      const dateInputs = [
-        'start-day', 'start-mon', 'start-year',
-        'end-day', 'end-mon', 'end-year',
-        'target-day', 'target-mon', 'target-year'
-      ];
-
-      dateInputs.forEach((id) => {
+      ['start-day', 'start-mon', 'start-year', 'end-day', 'end-mon', 'end-year', 'target-day', 'target-mon', 'target-year'].forEach((id) => {
         const el = document.getElementById(id);
         el.addEventListener('input', (e) => {
           const isYear = id.endsWith('-year');
@@ -1312,25 +1190,14 @@
             if (id.endsWith('-mon') && num > 12) clean = '12';
           }
           e.target.value = clean;
-          if (id.startsWith('target-')) {
-            updateLookupCalculation();
-          } else {
-            calculateDifference();
-          }
+          id.startsWith('target-') ? updateLookupCalculation() : calculateDifference();
         });
-        el.addEventListener('blur', (e) => {
-          if (!id.endsWith('-year') && e.target.value.length === 1) {
-            e.target.value = '0' + e.target.value;
-          }
-        });
+        el.addEventListener('blur', (e) => { if (!id.endsWith('-year') && e.target.value.length === 1) e.target.value = '0' + e.target.value; });
       });
 
-      const offsetEl = document.getElementById('offset-days');
-      offsetEl.addEventListener('input', (e) => {
-        let val = e.target.value;
-        const neg = val.startsWith('-');
-        const digits = val.replace(/\D/g, '').slice(0, 4);
-        e.target.value = (neg ? '-' : '') + digits;
+      document.getElementById('offset-days').addEventListener('input', (e) => {
+        const neg = e.target.value.startsWith('-');
+        e.target.value = (neg ? '-' : '') + e.target.value.replace(/\D/g, '').slice(0, 4);
         calculateDifference();
       });
 
@@ -1339,42 +1206,29 @@
         el.addEventListener('input', (e) => {
           let clean = e.target.value.replace(/\D/g, '').slice(0, 2);
           const num = parseInt(clean, 10);
-          if (!isNaN(num)) {
-            if (id.endsWith('-h') && num > 23) clean = '23';
-            if (!id.endsWith('-h') && num > 59) clean = '59';
-          }
+          if (!isNaN(num)) clean = id.endsWith('-h') && num > 23 ? '23' : (!id.endsWith('-h') && num > 59 ? '59' : clean);
           e.target.value = clean;
           updateLookupCalculation();
         });
-        el.addEventListener('blur', (e) => {
-          if (e.target.value.length === 1) {
-            e.target.value = '0' + e.target.value;
-          }
+        el.addEventListener('blur', (e) => { if (e.target.value.length === 1) e.target.value = '0' + e.target.value; });
+      });
+
+      ['adj-hours', 'adj-minutes'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          if (lastAdjDirection !== null) calculateAdjusted(lastAdjDirection);
         });
       });
     }
 
     function setCurrentTime(prefix) {
       const now = new Date();
-      const h = String(now.getHours()).padStart(2, '0');
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const s = String(now.getSeconds()).padStart(2, '0');
-
-      document.getElementById(`${prefix}-h`).value = h;
-      document.getElementById(`${prefix}-m`).value = m;
-      document.getElementById(`${prefix}-s`).value = s;
-
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const yyyy = String(now.getFullYear());
-
-      const dayInp = document.getElementById(`${prefix}-day`);
-      const monInp = document.getElementById(`${prefix}-mon`);
-      const yrInp = document.getElementById(`${prefix}-year`);
-      if (dayInp && !dayInp.value) dayInp.value = dd;
-      if (monInp && !monInp.value) monInp.value = mm;
-      if (yrInp && !yrInp.value) yrInp.value = yyyy;
-
+      document.getElementById(`${prefix}-h`).value = String(now.getHours()).padStart(2, '0');
+      document.getElementById(`${prefix}-m`).value = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById(`${prefix}-s`).value = String(now.getSeconds()).padStart(2, '0');
+      const dInp = document.getElementById(`${prefix}-day`), mInp = document.getElementById(`${prefix}-mon`), yInp = document.getElementById(`${prefix}-year`);
+      if (dInp && !dInp.value) dInp.value = String(now.getDate()).padStart(2, '0');
+      if (mInp && !mInp.value) mInp.value = String(now.getMonth() + 1).padStart(2, '0');
+      if (yInp && !yInp.value) yInp.value = String(now.getFullYear());
       calculateDifference();
     }
 
@@ -1382,352 +1236,216 @@
       const hVal = document.getElementById(`${prefix}-h`).value.trim();
       const mVal = document.getElementById(`${prefix}-m`).value.trim();
       const sVal = document.getElementById(`${prefix}-s`).value.trim();
-
-      if (hVal === '' && mVal === '' && sVal === '') {
-        return null;
-      }
-
-      const h = parseInt(hVal || '0', 10);
-      const m = parseInt(mVal || '0', 10);
-      const s = parseInt(sVal || '0', 10);
-
-      if (isNaN(h) || isNaN(m) || isNaN(s)) return null;
-      return h * 3600 + m * 60 + s;
+      if (hVal === '' && mVal === '' && sVal === '') return null;
+      const h = parseInt(hVal || '0', 10), m = parseInt(mVal || '0', 10), s = parseInt(sVal || '0', 10);
+      return (isNaN(h) || isNaN(m) || isNaN(s)) ? null : h * 3600 + m * 60 + s;
     }
 
     function buildValidDateUTC(year, mon, day, hh = 0, mm = 0, ss = 0) {
-      if (
-        isNaN(year) || isNaN(mon) || isNaN(day) ||
-        isNaN(hh) || isNaN(mm) || isNaN(ss) ||
-        mon < 1 || mon > 12 || day < 1 || day > 31
-      ) {
-        return null;
-      }
+      if ([year, mon, day, hh, mm, ss].some(Number.isNaN) || mon < 1 || mon > 12 || day < 1 || day > 31) return null;
       const ms = Date.UTC(year, mon - 1, day, hh, mm, ss);
       const check = new Date(ms);
-      if (
-        check.getUTCFullYear() !== year ||
-        check.getUTCMonth() !== mon - 1 ||
-        check.getUTCDate() !== day
-      ) {
-        return null;
-      }
-      return ms;
+      return (check.getUTCFullYear() === year && check.getUTCMonth() === mon - 1 && check.getUTCDate() === day) ? ms : null;
     }
 
     function parseDateUTC(prefix) {
       const now = new Date();
-      const dRaw = document.getElementById(`${prefix}-day`).value.trim();
-      const mRaw = document.getElementById(`${prefix}-mon`).value.trim();
-      const yRaw = document.getElementById(`${prefix}-year`).value.trim();
-
+      const dRaw = document.getElementById(`${prefix}-day`).value.trim(), mRaw = document.getElementById(`${prefix}-mon`).value.trim(), yRaw = document.getElementById(`${prefix}-year`).value.trim();
       if (dRaw === '' && mRaw === '') return null;
-
-      const day = parseInt(dRaw || String(now.getDate()), 10);
-      const mon = parseInt(mRaw || String(now.getMonth() + 1), 10);
-      const year = parseInt(yRaw || String(now.getFullYear()), 10);
-
-      return buildValidDateUTC(year, mon, day);
+      return buildValidDateUTC(parseInt(yRaw || String(now.getFullYear()), 10), parseInt(mRaw || String(now.getMonth() + 1), 10), parseInt(dRaw || String(now.getDate()), 10));
     }
 
     function formatDateUTC(utcMs) {
       const dt = new Date(utcMs);
-      const dd = String(dt.getUTCDate()).padStart(2, '0');
-      const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-      const yyyy = dt.getUTCFullYear();
-      return `${dd}.${mm}.${yyyy}`;
+      return `${String(dt.getUTCDate()).padStart(2, '0')}.${String(dt.getUTCMonth() + 1).padStart(2, '0')}.${dt.getUTCFullYear()}`;
     }
 
     function formatTimeFromSeconds(totalSecInDay) {
       const norm = ((totalSecInDay % 86400) + 86400) % 86400;
-      const hh = String(Math.floor(norm / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((norm % 3600) / 60)).padStart(2, '0');
-      const ss = String(norm % 60).padStart(2, '0');
-      return `${hh}:${mm}:${ss}`;
+      return `${String(Math.floor(norm / 3600)).padStart(2, '0')}:${String(Math.floor((norm % 3600) / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
     }
 
     function formatHumanDuration(days, h, m, s) {
-      const tr = translations[currentLang];
-      const parts = [];
+      const tr = translations[currentLang], parts = [];
       if (days > 0) parts.push(`${days} ${tr.shortD}`);
       if (h > 0) parts.push(`${h} ${tr.shortH}`);
       if (m > 0) parts.push(`${m} ${tr.shortM}`);
       if (s > 0) parts.push(`${s} ${tr.shortS}`);
-      return parts.length > 0 ? parts.join(' ') : tr.zeroS;
+      return parts.length ? parts.join(' ') : tr.zeroS;
     }
 
     function computeDiffSeconds() {
-      const startSec = getSecondsFromGroup('start');
-      const endSec = getSecondsFromGroup('end');
+      const startSec = getSecondsFromGroup('start'), endSec = getSecondsFromGroup('end');
       if (startSec === null || endSec === null) return null;
-
       if (dayPanelOpen && daySubMode === 'calendar') {
-        const sDate = parseDateUTC('start');
-        const eDate = parseDateUTC('end');
-
-        if (sDate !== null && eDate !== null) {
-          const totalStartSec = Math.floor(sDate / 1000) + startSec;
-          const totalEndSec = Math.floor(eDate / 1000) + endSec;
-          return totalEndSec - totalStartSec;
-        }
+        const sDate = parseDateUTC('start'), eDate = parseDateUTC('end');
+        if (sDate !== null && eDate !== null) return (Math.floor(eDate / 1000) + endSec) - (Math.floor(sDate / 1000) + startSec);
       }
-
       if (dayPanelOpen && daySubMode === 'offset') {
-        const rawDays = document.getElementById('offset-days').value.trim();
-        const parsedDays = parseInt(rawDays, 10);
-
+        const parsedDays = parseInt(document.getElementById('offset-days').value.trim(), 10);
         if (!isNaN(parsedDays) && parsedDays !== 0) {
           const absDays = Math.abs(parsedDays);
-          let sign = parsedDays < 0 ? -1 : 1;
-
-          if (directionMode === 'behind') {
-            sign = -1;
-          } else if (directionMode === 'ahead') {
-            sign = 1;
-          }
-
+          let sign = directionMode === 'behind' ? -1 : (directionMode === 'ahead' ? 1 : (parsedDays < 0 ? -1 : 1));
           let timeDiff = endSec - startSec;
           if (sign < 0) {
-            if (timeDiff > 0 && directionMode === 'behind') {
-              timeDiff -= 86400;
-            }
+            if (timeDiff > 0 && directionMode === 'behind') timeDiff -= 86400;
             return -(absDays * 86400) + timeDiff;
-          } else {
-            if (timeDiff < 0 && directionMode === 'ahead') {
-              timeDiff += 86400;
-            }
-            return (absDays * 86400) + timeDiff;
           }
+          if (timeDiff < 0 && directionMode === 'ahead') timeDiff += 86400;
+          return (absDays * 86400) + timeDiff;
         }
       }
-
       let diffSec = endSec - startSec;
-      if (directionMode === 'ahead' && diffSec < 0) {
-        diffSec += 86400;
-      } else if (directionMode === 'behind' && diffSec > 0) {
-        diffSec -= 86400;
-      }
+      if (directionMode === 'ahead' && diffSec < 0) diffSec += 86400;
+      else if (directionMode === 'behind' && diffSec > 0) diffSec -= 86400;
       return diffSec;
     }
 
-    function updateBannerFromDiff(diffSec) {
+    function updateAdjustPill() {
+      const tr = translations[currentLang], pill = document.getElementById('adjust-diff-pill');
+      if (lastDiffSec === null) { pill.textContent = `${tr.diffPillPrefix}: 00:00`; return; }
+      const abs = Math.abs(lastDiffSec), sign = lastDiffSec < 0 ? '-' : (lastDiffSec > 0 ? '+' : '');
+      const h = String(Math.floor(abs / 3600)).padStart(2, '0'), m = String(Math.floor((abs % 3600) / 60)).padStart(2, '0'), s = abs % 60;
+      pill.textContent = `${tr.diffPillPrefix}: ${sign}${h}:${m}${s > 0 ? ':' + String(s).padStart(2, '0') : ''}`;
+    }
+
+    function syncDiffToAdjust(showFeedback = false) {
       const tr = translations[currentLang];
-      const banner = document.getElementById('direction-banner');
-      const absSec = Math.abs(diffSec);
-      const days = Math.floor(absSec / 86400);
-      const hours = Math.floor((absSec % 86400) / 3600);
-      const minutes = Math.floor((absSec % 3600) / 60);
-      const seconds = absSec % 60;
-      const humanText = formatHumanDuration(days, hours, minutes, seconds);
+      if (lastDiffSec === null) { if (showFeedback) showToast(tr.toastEnterTimes); return; }
+      const totalMins = Math.round(Math.abs(lastDiffSec) / 60), h = Math.floor(totalMins / 60), m = totalMins % 60;
+      document.getElementById('adj-hours').value = String(h);
+      document.getElementById('adj-minutes').value = String(m);
+      if (document.getElementById('adj-base-time').value.trim()) calculateAdjusted(lastDiffSec < 0 ? -1 : 1);
+      if (showFeedback) showToast(`${tr.diffPillPrefix}: ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    }
 
-      banner.classList.remove('ahead', 'behind');
-      let mainLine = '';
+    function formatAdjBaseInput(input) {
+      let val = input.value.replace(/\D/g, '');
+      if (val.length >= 3) val = val.slice(0, 2) + ':' + val.slice(2, 4);
+      input.value = val;
+      if (lastAdjDirection !== null) calculateAdjusted(lastAdjDirection);
+    }
 
-      if (diffSec === 0) {
-        mainLine = tr.exactMatch;
-      } else if (diffSec > 0) {
-        banner.classList.add('ahead');
-        mainLine = `${tr.aheadPrefix}: +${humanText}`;
-      } else {
-        banner.classList.add('behind');
-        mainLine = `${tr.behindPrefix}: -${humanText}`;
+    function formatDayText(dayDiff, lang) {
+      const tr = translations[lang];
+      if (dayDiff === 1) return tr.nextDay;
+      if (dayDiff > 1) return tr.daysAfter(dayDiff);
+      if (dayDiff === -1) return tr.prevDay;
+      if (dayDiff < -1) return tr.daysAgo(dayDiff);
+      return tr.sameDay;
+    }
+
+    function calculateAdjusted(direction) {
+      lastAdjDirection = direction;
+      const parts = document.getElementById('adj-base-time').value.trim().split(':');
+      const errorEl = document.getElementById('adjust-error'), resultBox = document.getElementById('adjust-result');
+      const startH = parseInt(parts[0], 10), startM = parseInt(parts[1], 10);
+      if (parts.length !== 2 || [startH, startM].some(Number.isNaN) || startH < 0 || startH > 23 || startM < 0 || startM > 59) {
+        errorEl.style.display = 'block'; resultBox.style.display = 'none'; lastAdjDayDiff = null; return;
       }
+      errorEl.style.display = 'none';
+      const hInput = parseInt(document.getElementById('adj-hours').value, 10) || 0;
+      const mInput = parseInt(document.getElementById('adj-minutes').value, 10) || 0;
+      const finalTotalMins = (startH * 60 + startM) + ((hInput * 60 + mInput) * direction);
+      const dayDiff = Math.floor(finalTotalMins / 1440), norm = ((finalTotalMins % 1440) + 1440) % 1440;
+      lastAdjDayDiff = dayDiff;
+      document.getElementById('adjust-result-time').textContent = `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+      document.getElementById('adjust-result-day').textContent = formatDayText(dayDiff, currentLang);
+      resultBox.style.display = 'flex';
+    }
 
-      const startSec = getSecondsFromGroup('start');
-      const now = new Date();
-      const sDate = parseDateUTC('start') ?? Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    function copyAdjustedResult() {
+      copyTextToClipboard(`${document.getElementById('adjust-result-time').textContent} — ${document.getElementById('adjust-result-day').textContent}`);
+    }
 
+    function updateBannerFromDiff(diffSec) {
+      const tr = translations[currentLang], banner = document.getElementById('direction-banner'), absSec = Math.abs(diffSec);
+      const humanText = formatHumanDuration(Math.floor(absSec / 86400), Math.floor((absSec % 86400) / 3600), Math.floor((absSec % 3600) / 60), absSec % 60);
+      banner.classList.remove('ahead', 'behind');
+      let mainLine = tr.exactMatch;
+      if (diffSec > 0) { banner.classList.add('ahead'); mainLine = `${tr.aheadPrefix}: +${humanText}`; }
+      else if (diffSec < 0) { banner.classList.add('behind'); mainLine = `${tr.behindPrefix}: -${humanText}`; }
       banner.textContent = '';
       banner.appendChild(document.createTextNode(mainLine));
-
+      const startSec = getSecondsFromGroup('start'), now = new Date();
+      const sDate = parseDateUTC('start') ?? Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
       if (startSec !== null && diffSec !== 0) {
-        const dvrCurrentTotalMs = sDate + (startSec + diffSec) * 1000;
-        const dvrDateStr = formatDateUTC(dvrCurrentTotalMs);
-        const dvrSecInDay = Math.floor(dvrCurrentTotalMs / 1000);
-        const dvrTimeStr = formatTimeFromSeconds(dvrSecInDay);
-
-        const subline = document.createElement('span');
-        subline.className = 'banner-subline';
+        const dvrMs = sDate + (startSec + diffSec) * 1000;
+        const subline = document.createElement('span'); subline.className = 'banner-subline';
         subline.appendChild(document.createTextNode(`${tr.dvrNowIs} `));
-
         const strong = document.createElement('strong');
-        strong.textContent = `${dvrDateStr} • ${dvrTimeStr}`;
-        subline.appendChild(strong);
-        banner.appendChild(subline);
+        strong.textContent = `${formatDateUTC(dvrMs)} • ${formatTimeFromSeconds(Math.floor(dvrMs / 1000))}`;
+        subline.appendChild(strong); banner.appendChild(subline);
       }
     }
 
     function updateLookupCalculation() {
-      const tr = translations[currentLang];
-      const card = document.getElementById('lookup-card');
-      const out = document.getElementById('lookup-output');
-
-      if (lastDiffSec === null) {
-        card.style.display = 'none';
-        return;
-      }
-
+      const tr = translations[currentLang], card = document.getElementById('lookup-card'), out = document.getElementById('lookup-output');
+      if (lastDiffSec === null) { card.style.display = 'none'; return; }
       card.style.display = 'flex';
-
-      const tDay = document.getElementById('target-day').value.trim();
-      const tMon = document.getElementById('target-mon').value.trim();
-      const tYear = document.getElementById('target-year').value.trim();
-      const tH = document.getElementById('target-h').value.trim();
-      const tM = document.getElementById('target-m').value.trim();
-      const tS = document.getElementById('target-s').value.trim();
-
+      const tDay = document.getElementById('target-day').value.trim(), tMon = document.getElementById('target-mon').value.trim(), tYear = document.getElementById('target-year').value.trim();
+      const tH = document.getElementById('target-h').value.trim(), tM = document.getElementById('target-m').value.trim(), tS = document.getElementById('target-s').value.trim();
       out.textContent = '';
-
-      if (tH === '' && tM === '' && tDay === '') {
-        const hint = document.createElement('span');
-        hint.textContent = tr.lookupHint;
-        out.appendChild(hint);
-        return;
-      }
-
+      if (tH === '' && tM === '' && tDay === '') { out.innerHTML = `<span>${tr.lookupHint}</span>`; return; }
       const now = new Date();
-      const day = parseInt(tDay || String(now.getDate()), 10);
-      const mon = parseInt(tMon || String(now.getMonth() + 1), 10);
-      const year = parseInt(tYear || String(now.getFullYear()), 10);
-      const hh = parseInt(tH || '0', 10);
-      const mm = parseInt(tM || '0', 10);
-      const ss = parseInt(tS || '0', 10);
-
-      const baseUtcMs = buildValidDateUTC(year, mon, day, hh, mm, ss);
-      if (baseUtcMs === null) {
-        const hint = document.createElement('span');
-        hint.textContent = tr.lookupHint;
-        out.appendChild(hint);
-        return;
-      }
-
-      const dvrTargetMs = baseUtcMs + lastDiffSec * 1000;
-      const dvrDateStr = formatDateUTC(dvrTargetMs);
-      const dvrTimeStr = formatTimeFromSeconds(Math.floor(dvrTargetMs / 1000));
-
+      const baseMs = buildValidDateUTC(parseInt(tYear || String(now.getFullYear()), 10), parseInt(tMon || String(now.getMonth() + 1), 10), parseInt(tDay || String(now.getDate()), 10), parseInt(tH || '0', 10), parseInt(tM || '0', 10), parseInt(tS || '0', 10));
+      if (baseMs === null) { out.innerHTML = `<span>${tr.lookupHint}</span>`; return; }
+      const dvrMs = baseMs + lastDiffSec * 1000;
       out.appendChild(document.createTextNode(tr.lookupResultLabel));
-      const highlight = document.createElement('span');
-      highlight.className = 'dvr-target-highlight';
-      highlight.textContent = `${dvrDateStr} • ${dvrTimeStr}`;
-      out.appendChild(highlight);
+      const hi = document.createElement('span'); hi.className = 'dvr-target-highlight';
+      hi.textContent = `${formatDateUTC(dvrMs)} • ${formatTimeFromSeconds(Math.floor(dvrMs / 1000))}`;
+      out.appendChild(hi);
     }
 
     function calculateDifference(manualClick = false) {
-      const tr = translations[currentLang];
       const diffSec = computeDiffSeconds();
-
-      if (diffSec === null) {
-        if (manualClick) {
-          showToast(tr.toastEnterTimes);
-        }
-        resetDisplayOnly();
-        return;
-      }
-
-      lastDiffSec = diffSec;
-      updateBannerFromDiff(diffSec);
-      updateLookupCalculation();
+      if (diffSec === null) { if (manualClick) showToast(translations[currentLang].toastEnterTimes); resetDisplayOnly(); return; }
+      lastDiffSec = diffSec; updateAdjustPill(); syncDiffToAdjust(false); updateBannerFromDiff(diffSec); updateLookupCalculation();
     }
 
     function resetDisplayOnly() {
-      lastDiffSec = null;
+      lastDiffSec = null; updateAdjustPill();
       const banner = document.getElementById('direction-banner');
-      banner.classList.remove('ahead', 'behind');
-      banner.textContent = translations[currentLang].promptEnterTimes;
+      banner.classList.remove('ahead', 'behind'); banner.textContent = translations[currentLang].promptEnterTimes;
       document.getElementById('lookup-card').style.display = 'none';
     }
 
     function clearAll() {
       const curYear = String(new Date().getFullYear());
-      fieldOrder.forEach((id) => {
-        document.getElementById(id).value = '';
-      });
-      ['start-day', 'start-mon', 'end-day', 'end-mon', 'offset-days', 'target-day', 'target-mon', 'target-h', 'target-m', 'target-s'].forEach((id) => {
-        document.getElementById(id).value = '';
-      });
-      document.getElementById('start-year').value = curYear;
-      document.getElementById('end-year').value = curYear;
-      document.getElementById('target-year').value = curYear;
-
-      setDirectionMode('auto');
-      resetDisplayOnly();
-      document.getElementById('start-h').focus();
+      fieldOrder.forEach((id) => { document.getElementById(id).value = ''; });
+      ['start-day', 'start-mon', 'end-day', 'end-mon', 'offset-days', 'target-day', 'target-mon', 'target-h', 'target-m', 'target-s', 'adj-base-time', 'adj-hours', 'adj-minutes'].forEach((id) => { document.getElementById(id).value = ''; });
+      ['start-year', 'end-year', 'target-year'].forEach((id) => { document.getElementById(id).value = curYear; });
+      document.getElementById('adjust-error').style.display = 'none';
+      document.getElementById('adjust-result').style.display = 'none';
+      lastAdjDayDiff = null; lastAdjDirection = null;
+      setDirectionMode('auto'); resetDisplayOnly(); document.getElementById('start-h').focus();
     }
 
     function fallbackCopy(text) {
-      const tr = translations[currentLang];
-      const tempInput = document.createElement('textarea');
-      tempInput.value = text;
-      tempInput.style.position = 'fixed';
-      tempInput.style.opacity = '0';
-      document.body.appendChild(tempInput);
-      tempInput.focus();
-      tempInput.select();
-      try {
-        const ok = document.execCommand('copy');
-        showToast(ok ? tr.toastCopied : tr.toastCopyFail);
-      } catch (err) {
-        showToast(tr.toastCopyFail);
-      }
+      const tr = translations[currentLang], tempInput = document.createElement('textarea');
+      tempInput.value = text; tempInput.style.position = 'fixed'; tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput); tempInput.focus(); tempInput.select();
+      try { showToast(document.execCommand('copy') ? tr.toastCopied : tr.toastCopyFail); } catch { showToast(tr.toastCopyFail); }
       document.body.removeChild(tempInput);
     }
 
     function copyTextToClipboard(text) {
       const tr = translations[currentLang];
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast(tr.toastCopied))
-          .catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(tr.toastCopied)).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
     }
 
-    function copyResult() {
-      const status = document.getElementById('direction-banner').innerText.replace(/\n+/g, ' — ');
-      copyTextToClipboard(status);
-    }
-
-    function copyLookup() {
-      const lookupText = document.getElementById('lookup-output').innerText.replace(/\n+/g, ' ');
-      copyTextToClipboard(lookupText);
-    }
+    function copyResult() { copyTextToClipboard(document.getElementById('direction-banner').innerText.replace(/\n+/g, ' — ')); }
+    function copyLookup() { copyTextToClipboard(document.getElementById('lookup-output').innerText.replace(/\n+/g, ' ')); }
 
     let toastTimer;
     function showToast(msg) {
       const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2000);
+      toast.textContent = msg; toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
-    function runSplashScreen() {
-      const splash = document.getElementById('mia-splash');
-      const statusText = document.getElementById('mia-status-text');
-
-      setTimeout(() => {
-        if (statusText) statusText.textContent = 'მოდულების ინიციალიზაცია...';
-      }, 750);
-
-      setTimeout(() => {
-        if (statusText) statusText.textContent = 'მზად არის';
-      }, 1450);
-
-      setTimeout(() => {
-        if (splash) {
-          splash.classList.add('hidden');
-          setTimeout(() => splash.remove(), 600);
-        }
-      }, 1950);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initInputs();
-      runSplashScreen();
-    });
+    window.addEventListener('DOMContentLoaded', initInputs);
   </script>
 </body>
 </html>
