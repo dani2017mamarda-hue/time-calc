@@ -2,7 +2,7 @@
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="დროის სხვაობა" />
@@ -38,10 +38,12 @@
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
       overflow-x: clip;
+      font-size: 14px;
     }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans Georgian", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-synthesis: none;
       background: radial-gradient(circle at 85% 15%, rgba(160, 28, 48, 0.38) 0%, transparent 55%),
                   radial-gradient(circle at 15% 85%, rgba(130, 20, 38, 0.32) 0%, transparent 55%),
                   linear-gradient(155deg, #091229 0%, #141736 52%, #291122 100%);
@@ -53,11 +55,12 @@
       flex-direction: column;
       align-items: center;
       overflow-x: clip;
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
     }
 
     button, input {
       font-family: inherit;
+      font-synthesis: none;
       -webkit-appearance: none;
       appearance: none;
       touch-action: manipulation;
@@ -76,12 +79,12 @@
     header {
       width: 100%;
       background: linear-gradient(90deg, #0d1733 0%, #1d1530 100%);
-      padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 14px) 12px calc(env(safe-area-inset-left, 0px) + 14px);
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) 10px calc(env(safe-area-inset-left, 0px) + 10px);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -94,47 +97,50 @@
     .header-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex: 0 1 auto;
     }
 
     header h1 {
-      font-size: 1rem;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-synthesis: none;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .header-badge {
-      font-size: 0.72rem;
+      font-size: 10px;
       font-weight: 600;
       color: var(--accent);
       background: rgba(29, 233, 182, 0.12);
       border: 1px solid rgba(29, 233, 182, 0.3);
-      padding: 4px 8px;
+      padding: 4px 5px;
       border-radius: 6px;
       white-space: nowrap;
+      font-synthesis: none;
     }
 
     .header-clear-btn {
-      font-size: 0.72rem;
+      font-size: 10px;
       font-weight: 700;
       color: #ffffff;
       background: var(--accent-dark);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 5px 9px;
+      padding: 4px 6px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
+      font-synthesis: none;
     }
 
     .header-clear-btn:active {
@@ -154,11 +160,13 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.72rem;
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 4px 5px;
       border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
+      font-synthesis: none;
     }
 
     .lang-btn.active {
@@ -168,11 +176,12 @@
 
     main {
       width: 100%;
-      max-width: 480px;
-      padding: 16px calc(env(safe-area-inset-right, 0px) + 14px) 24px calc(env(safe-area-inset-left, 0px) + 14px);
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px calc(env(safe-area-inset-right, 0px) + 12px) 20px calc(env(safe-area-inset-left, 0px) + 12px);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
       flex: 1;
     }
 
@@ -181,27 +190,33 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .section-subtitle {
       color: var(--accent);
-      font-size: 0.96rem;
+      font-size: 14px;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-synthesis: none;
     }
 
     .date-toggle-btn {
       background: rgba(22, 27, 54, 0.85);
       border: 1px solid rgba(29, 233, 182, 0.35);
       color: var(--accent);
-      font-size: 0.78rem;
+      font-size: 11px;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .date-toggle-btn.active {
@@ -238,11 +253,12 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.76rem;
+      font-size: 11px;
       font-weight: 700;
-      padding: 7px 8px;
+      padding: 7px 6px;
       border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .day-mode-tab.active {
@@ -265,6 +281,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: nowrap;
     }
 
     .cal-box:focus-within {
@@ -272,7 +289,7 @@
     }
 
     .cal-box-label {
-      font-size: 0.78rem;
+      font-size: 11.5px;
       color: var(--text-primary);
       font-weight: 600;
       white-space: nowrap;
@@ -286,13 +303,13 @@
     }
 
     .cal-num-input {
-      width: 40px;
+      width: 36px;
       background: rgba(10, 15, 34, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 6px;
       outline: none;
       color: var(--text-primary);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
@@ -300,7 +317,7 @@
     }
 
     .cal-num-input.year-inp {
-      width: 62px;
+      width: 54px;
       color: var(--text-secondary);
     }
 
@@ -310,7 +327,7 @@
     }
 
     .cal-sep {
-      font-size: 0.95rem;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-secondary);
       user-select: none;
@@ -325,10 +342,11 @@
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
       padding: 8px 10px;
+      flex-wrap: nowrap;
     }
 
     .offset-label {
-      font-size: 0.8rem;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -341,13 +359,13 @@
     }
 
     .step-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 6px;
       border: 1px solid var(--border-subtle);
       background: rgba(10, 15, 34, 0.75);
       color: var(--text-primary);
-      font-size: 1.1rem;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -356,13 +374,13 @@
     }
 
     .offset-input {
-      width: 64px;
+      width: 56px;
       background: rgba(10, 15, 34, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 6px;
       outline: none;
       color: var(--accent);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
@@ -372,7 +390,7 @@
     .input-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .input-label-row {
@@ -380,21 +398,23 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: nowrap;
     }
 
     .input-label {
-      font-size: 0.92rem;
+      font-size: 13px;
       font-weight: 500;
       color: var(--text-primary);
+      white-space: nowrap;
     }
 
     .now-btn {
       background: transparent;
       border: 1px solid rgba(29, 233, 182, 0.35);
       color: var(--accent);
-      font-size: 0.75rem;
+      font-size: 11px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 4px 8px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
@@ -411,7 +431,7 @@
       background-color: rgba(22, 27, 54, 0.82);
       border: 1.5px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 7px 10px;
     }
 
     .time-box:focus-within {
@@ -432,11 +452,12 @@
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 22px;
+      font-size: 17px;
       font-weight: 600;
       text-align: center;
       font-variant-numeric: tabular-nums;
-      padding: 4px 0;
+      padding: 3px 0;
+      font-synthesis: none;
     }
 
     .time-input::placeholder {
@@ -446,17 +467,20 @@
     }
 
     .unit-hint {
-      font-size: 0.68rem;
+      font-size: 10px;
       color: var(--text-muted);
-      margin-top: -2px;
+      margin-top: -1px;
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
       user-select: none;
     }
 
     .colon {
-      font-size: 1.4rem;
+      font-size: 18px;
       font-weight: 700;
       color: var(--text-secondary);
-      padding: 0 4px 12px;
+      padding: 0 4px 11px;
       user-select: none;
     }
 
@@ -467,11 +491,11 @@
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .direction-card-title {
-      font-size: 0.84rem;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -490,13 +514,18 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.76rem;
+      font-size: 11px;
       font-weight: 700;
-      padding: 9px 6px;
+      padding: 7px 4px;
       border-radius: 6px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .dir-btn.active.auto { background: #3b446b; color: #ffffff; }
@@ -511,7 +540,7 @@
     }
 
     .result-title {
-      font-size: 1rem;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -520,14 +549,15 @@
       background: rgba(22, 27, 54, 0.88);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
-      font-size: 0.78rem;
-      padding: 6px 10px;
+      font-size: 11px;
+      padding: 5px 9px;
       border-radius: 7px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .copy-btn:active {
@@ -537,15 +567,16 @@
 
     .direction-banner {
       border-radius: 10px;
-      padding: 13px 14px;
-      font-size: 0.94rem;
+      padding: 11px 12px;
+      font-size: 13.5px;
       font-weight: 600;
       text-align: center;
-      line-height: 1.5;
+      line-height: 1.4;
       background-color: rgba(20, 24, 48, 0.82);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
       overflow-wrap: anywhere;
+      font-synthesis: none;
     }
 
     .direction-banner.ahead {
@@ -565,7 +596,7 @@
       margin-top: 6px;
       padding-top: 6px;
       border-top: 1px dashed rgba(255, 255, 255, 0.16);
-      font-size: 0.84rem;
+      font-size: 12px;
       font-weight: 500;
       color: #e2e8f0;
     }
@@ -579,10 +610,10 @@
       background: rgba(18, 23, 46, 0.9);
       border: 1px solid rgba(29, 233, 182, 0.28);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
 
@@ -591,30 +622,35 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .adjust-title, .lookup-title {
-      font-size: 0.86rem;
+      font-size: 12px;
       font-weight: 700;
       color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .adjust-pill {
-      font-size: 0.72rem;
+      font-size: 10.5px;
       font-weight: 700;
       color: #e2e8f0;
       background: rgba(29, 233, 182, 0.12);
       border: 1px solid rgba(29, 233, 182, 0.28);
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .adjust-row {
       display: grid;
       grid-template-columns: 1.35fr 0.8fr 0.8fr;
-      gap: 8px;
+      gap: 7px;
     }
 
     .adjust-field {
@@ -632,9 +668,10 @@
     }
 
     .adjust-field label {
-      font-size: 0.68rem;
+      font-size: 10px;
       color: var(--text-muted);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .adjust-field input {
@@ -643,7 +680,7 @@
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -651,14 +688,14 @@
     .adjust-actions {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
+      gap: 7px;
     }
 
     .adj-btn {
       border: none;
       border-radius: 9px;
-      padding: 11px 10px;
-      font-size: 0.82rem;
+      padding: 9px 8px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -675,14 +712,14 @@
       background: rgba(59, 68, 107, 0.75);
       color: #ffffff;
       border: 1px solid var(--border-subtle);
-      padding: 11px 12px;
+      padding: 9px 10px;
     }
 
     .adjust-result {
       background: rgba(10, 15, 34, 0.75);
       border: 1px solid rgba(29, 233, 182, 0.25);
       border-radius: 9px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -690,64 +727,64 @@
     }
 
     .adjust-result-main { display: flex; flex-direction: column; gap: 2px; }
-    .adjust-result-time { font-size: 1.35rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
-    .adjust-result-day { font-size: 0.78rem; font-weight: 600; color: var(--accent); }
-    .adjust-error { font-size: 0.78rem; color: #ff8a65; text-align: center; display: none; }
+    .adjust-result-time { font-size: 18px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .adjust-result-day { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .adjust-error { font-size: 11px; color: #ff8a65; text-align: center; display: none; }
 
     .lookup-inputs-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .lookup-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: rgba(10, 15, 34, 0.7);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      padding: 6px 8px;
-      flex: 1 1 165px;
+      padding: 6px 6px;
+      flex: 1 1 0;
       justify-content: center;
     }
 
     .lookup-group:focus-within { border-color: var(--border-focus); }
 
     .lookup-inp {
-      width: 34px;
+      width: 28px;
       background: transparent;
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
       padding: 2px 0;
     }
 
-    .lookup-inp.yr { width: 56px; color: var(--text-secondary); }
+    .lookup-inp.yr { width: 46px; color: var(--text-secondary); }
     .lookup-inp:focus { color: var(--accent); }
 
     .lookup-output {
       background: rgba(29, 233, 182, 0.1);
       border: 1px solid rgba(29, 233, 182, 0.3);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 12.5px;
       font-weight: 600;
       color: #ffffff;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .lookup-output .dvr-target-highlight {
       display: block;
       margin-top: 3px;
-      font-size: 1.05rem;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--accent);
     }
@@ -755,31 +792,35 @@
     .sticky-copyright {
       position: fixed;
       bottom: 0;
-      left: 0;
-      right: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
+      max-width: 500px;
       background: linear-gradient(90deg, #0d1733 0%, #1d1530 100%);
       border-top: 1px solid var(--border-subtle);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
       padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
       text-align: center;
-      font-size: 0.72rem;
+      font-size: 11px;
       font-weight: 500;
       color: var(--text-secondary);
       z-index: 20;
       box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
     }
 
     .toast {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 58px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 52px);
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #0e1429;
       color: var(--accent);
       border: 1px solid rgba(29, 233, 182, 0.4);
-      padding: 9px 18px;
+      padding: 8px 14px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 12px;
       font-weight: 500;
       opacity: 0;
       pointer-events: none;
@@ -795,10 +836,35 @@
     }
 
     @media (max-width: 390px) {
+      header {
+        padding-left: calc(env(safe-area-inset-left, 0px) + 8px);
+        padding-right: calc(env(safe-area-inset-right, 0px) + 8px);
+        gap: 4px;
+      }
+      .header-right { gap: 3px; }
+      .header-badge, .header-clear-btn, .lang-btn {
+        font-size: 9.5px;
+        padding: 4px 5px;
+      }
       .adjust-row { grid-template-columns: 1fr 1fr 1fr; }
       .adjust-actions { grid-template-columns: 1fr 1fr; }
       .adj-btn-sync { grid-column: 1 / -1; }
-      header h1 { font-size: 0.92rem; }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      main {
+        max-width: 680px;
+        gap: 10px;
+        padding-top: 10px;
+      }
+      .sticky-copyright {
+        max-width: 680px;
+        padding-top: 5px;
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5px);
+      }
+      body {
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 46px);
+      }
     }
   </style>
 </head>
@@ -812,6 +878,7 @@
       <div class="lang-switch" role="group" aria-label="Language switcher">
         <button type="button" id="btn-ka" class="lang-btn active" onclick="setLanguage('ka')">ქართ</button>
         <button type="button" id="btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button type="button" id="btn-ru" class="lang-btn" onclick="setLanguage('ru')">RU</button>
       </div>
       <span id="header-badge" class="header-badge">24 სთ</span>
       <button type="button" id="btn-clear" class="header-clear-btn" onclick="clearAll()">გასუფთავება</button>
@@ -1009,7 +1076,7 @@
   </main>
 
   <footer id="sticky-copyright" class="sticky-copyright">
-    © 2026 შექმნილია ირაკლი მამარდაშვილის მიერ
+    © 2026 ირაკლი მამარდაშვილი
   </footer>
 
   <div id="toast" class="toast">შედეგი დაკოპირდა</div>
@@ -1043,7 +1110,7 @@
         lookupHint: 'ჩაწერეთ ფაქტის რეალური რიცხვი და დრო ზემოთ',
         lookupResultLabel: 'DVR-ზე უნდა ნახოთ ეს რიცხვი და დრო:',
         shortD: 'დღე', shortH: 'სთ', shortM: 'წთ', shortS: 'წმ', zeroS: '0 წმ',
-        copyright: '© 2026 შექმნილია ირაკლი მამარდაშვილის მიერ'
+        copyright: '© 2026 ირაკლი მამარდაშვილი'
       },
       en: {
         docTitle: 'Time Difference Calculator', headerTitle: 'DVR/NVR', badge: '24H',
@@ -1072,7 +1139,36 @@
         lookupHint: 'Enter the real incident date and time above',
         lookupResultLabel: 'Check this date and time on DVR:',
         shortD: 'd', shortH: 'h', shortM: 'm', shortS: 's', zeroS: '0s',
-        copyright: '© 2026 Created by Irakli Mamardashvili'
+        copyright: '© 2026 Irakli Mamardashvili'
+      },
+      ru: {
+        docTitle: 'Разница во времени', headerTitle: 'DVR/NVR', badge: '24Ч',
+        subtitle: 'Разница между двумя временами', dayToggle: 'День / Дата',
+        tabCal: 'Дата / Календарь', tabOffset: 'Кол-во дней',
+        calStartTitle: 'Реальная дата:', calEndTitle: 'Дата камеры:',
+        offsetDaysLabel: 'Количество дней (камера):', startLabel: 'Реальное время',
+        endLabel: 'Время камеры', nowBtn: 'Текущее время', phH: 'ЧЧ', phM: 'ММ',
+        unitH: 'Часы', unitM: 'Минуты', unitS: 'Секунды (необяз.)',
+        dirCardTitle: 'Направление времени камеры / DVR', dirAuto: 'Авто',
+        dirAhead: 'Вперёд (+)', dirBehind: 'Назад (-)', clear: 'Очистить',
+        resultTitle: 'Результат', copy: 'Копировать',
+        promptEnterTimes: 'Введите начальное и конечное время',
+        toastEnterTimes: 'Введите начальное и конечное время',
+        toastCopied: 'Результат скопирован', toastCopyFail: 'Не удалось скопировать',
+        exactMatch: 'Время совпадает полностью (разница 0)',
+        aheadPrefix: 'Время камеры впереди', behindPrefix: 'Время камеры позади',
+        dvrNowIs: 'Сейчас на DVR отображается:', adjustTitle: 'Прибавить / Вычесть разницу',
+        diffPillPrefix: 'Разница', adjBaseLabel: 'Время (HH:MM)', adjBasePh: 'напр.: 13:00',
+        adjHLabel: 'Ч', adjMLabel: 'М', adjAdd: '+ Прибавить', adjSub: '− Вычесть',
+        adjSync: '⇄ Разница', adjError: 'Введите корректное время (напр.: 13:00)',
+        sameDay: 'В тот же день', nextDay: 'На следующий день (+1 день)',
+        daysAfter: (d) => `Через ${d} дн. (+${d} дн.)`,
+        prevDay: 'В предыдущий день (-1 день)', daysAgo: (d) => `${Math.abs(d)} дн. назад (${d} дн.)`,
+        lookupTitle: 'Какую дату и время смотреть на DVR:',
+        lookupHint: 'Введите реальную дату и время события выше',
+        lookupResultLabel: 'Смотрите эту дату и время на DVR:',
+        shortD: 'дн', shortH: 'ч', shortM: 'м', shortS: 'с', zeroS: '0 с',
+        copyright: '© 2026 Иракли Мамардашвили'
       }
     };
 
@@ -1139,6 +1235,7 @@
       document.querySelectorAll('.unit-s').forEach((el) => { el.textContent = tr.unitS; });
       document.getElementById('btn-ka').classList.toggle('active', lang === 'ka');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
 
       updateAdjustPill();
       if (lastAdjDayDiff !== null && document.getElementById('adjust-result').style.display === 'flex') {
